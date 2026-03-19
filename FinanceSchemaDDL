@@ -1,0 +1,341 @@
+-- ============================================================
+--  Finance App — PostgreSQL Schema (MVP)
+--  Entities: User, Account, Category, Transaction,
+--            RecurringItem, Debt, DebtPayment
+--
+--  Uses ex_money_sql for the money_with_currency composite type.
+--  Requires AshMoney.AshPostgresExtension in your Repo.
+-- ============================================================
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+-- money_with_currency composite type is created by ex_money_sql
+-- via AshMoney.AshPostgresExtension — do NOT define it manually.
+
+
+-- ============================================================
+--  ENUMS
+-- ============================================================
+
+CREATE TYPE account_type AS ENUM (
+    'checking', 'savings', 'credit', 'loan',
+    'mortgage', 'investment', 'cash', 'other'
+);
+
+CREATE TYPE debt_type AS ENUM (
+    'credit_card', 'personal_loan', 'student_loan',
+    'auto_loan', 'mortgage', 'medical', 'informal', 'other'
+);
+
+CREATE TYPE interest_type AS ENUM ('fixed', 'variable');
+
+CREATE TYPE recurring_frequency AS ENUM (
+    'daily', 'weekly', 'biweekly', 'monthly',
+    'quarterly', 'annual', 'irregular'
+);
+
+CREATE TYPE recurring_item_type AS ENUM ('income', 'expense');
+
+
+-- ============================================================
+--  USERS
+-- ============================================================
+
+CREATE TABLE users (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    email           text NOT NULL,
+    full_name       text,
+    -- Preferred currency for display; does not constrain account currencies
+    default_currency  char(3) NOT NULL DEFAULT 'USD',
+    timezone          text    NOT NULL DEFAULT 'UTC',
+    created_at        timestamptz NOT NULL DEFAULT now(),
+    updated_at        timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT users_email_lowercase CHECK (email = LOWER(email))
+);
+
+CREATE UNIQUE INDEX idx_users_email ON users (LOWER(email));
+
+
+-- ============================================================
+--  ACCOUNTS
+-- ============================================================
+
+CREATE TABLE accounts (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    name            text NOT NULL,
+    type            account_type NOT NULL,
+    -- money_with_currency holds (amount, currency) as a composite value
+    balance         money_with_currency NOT NULL DEFAULT (0, 'USD'),
+    credit_limit    money_with_currency,
+    is_active       boolean NOT NULL DEFAULT true,
+    include_in_net_worth boolean NOT NULL DEFAULT true,
+    notes           text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_accounts_user_id ON accounts (user_id);
+
+
+-- ============================================================
+--  CATEGORIES  (flat list, no hierarchy for MVP)
+-- ============================================================
+
+CREATE TABLE categories (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     uuid REFERENCES users (id) ON DELETE CASCADE,
+    name        text NOT NULL,
+    color       char(7),
+    icon        text,
+    is_system   boolean NOT NULL DEFAULT false,
+    is_income   boolean NOT NULL DEFAULT false,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT categories_system_no_user
+        CHECK (NOT (is_system AND user_id IS NOT NULL))
+);
+
+CREATE INDEX idx_categories_user_id ON categories (user_id);
+
+
+-- ============================================================
+--  TRANSACTIONS
+-- ============================================================
+
+CREATE TABLE transactions (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    account_id       uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+    category_id      uuid REFERENCES categories (id) ON DELETE SET NULL,
+    -- money_with_currency: positive = money in, negative = money out
+    amount           money_with_currency NOT NULL,
+    transaction_date date NOT NULL,
+    description      text NOT NULL,
+    notes            text,
+    is_transfer      boolean NOT NULL DEFAULT false,
+    -- Self-ref: points to the other leg of a transfer
+    transfer_peer_id uuid REFERENCES transactions (id) ON DELETE SET NULL,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT transactions_transfer_peer_check
+        CHECK (transfer_peer_id IS NULL OR is_transfer = true)
+);
+
+CREATE INDEX idx_txn_account_id  ON transactions (account_id);
+CREATE INDEX idx_txn_date        ON transactions (account_id, transaction_date DESC);
+CREATE INDEX idx_txn_category_id ON transactions (category_id);
+CREATE INDEX idx_txn_transfer    ON transactions (transfer_peer_id)
+    WHERE transfer_peer_id IS NOT NULL;
+
+
+-- ============================================================
+--  RECURRING ITEMS
+--  Template that generates transactions on a schedule.
+--  type = :income | :expense (covers debt repayments too)
+-- ============================================================
+
+CREATE TABLE recurring_items (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    account_id      uuid REFERENCES accounts (id) ON DELETE SET NULL,
+    category_id     uuid REFERENCES categories (id) ON DELETE SET NULL,
+    name            text NOT NULL,
+    type            recurring_item_type NOT NULL,
+    frequency       recurring_frequency NOT NULL,
+    amount          money_with_currency NOT NULL,
+    start_date      date NOT NULL,
+    end_date        date,
+    next_due_date   date,
+    is_active       boolean NOT NULL DEFAULT true,
+    notes           text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_recurring_user_id  ON recurring_items (user_id);
+CREATE INDEX idx_recurring_next_due ON recurring_items (next_due_date)
+    WHERE is_active = true;
+
+
+-- ============================================================
+--  DEBTS
+--  Models the liability itself. Payments are separate rows.
+-- ============================================================
+
+CREATE TABLE debts (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id          uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    -- Optional link to the account used for repayments
+    account_id       uuid REFERENCES accounts (id) ON DELETE SET NULL,
+    name             text NOT NULL,
+    type             debt_type NOT NULL,
+    original_amount  money_with_currency NOT NULL,
+    current_balance  money_with_currency NOT NULL,
+    interest_rate    numeric(6, 4) NOT NULL DEFAULT 0
+                         CHECK (interest_rate >= 0),  -- APR as decimal e.g. 0.0499
+    interest_type    interest_type NOT NULL DEFAULT 'fixed',
+    minimum_payment  money_with_currency,
+    due_date         date,            -- final maturity / payoff date
+    next_payment_date date,
+    is_active        boolean NOT NULL DEFAULT true,
+    notes            text,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_debts_user_id    ON debts (user_id);
+CREATE INDEX idx_debts_account_id ON debts (account_id);
+
+
+-- ============================================================
+--  DEBT PAYMENTS
+-- ============================================================
+
+CREATE TABLE debt_payments (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    debt_id          uuid NOT NULL REFERENCES debts (id) ON DELETE CASCADE,
+    -- Optional: the transaction that funded this payment
+    transaction_id   uuid REFERENCES transactions (id) ON DELETE SET NULL,
+    principal_paid   money_with_currency NOT NULL,
+    interest_paid    money_with_currency NOT NULL,
+    payment_date     date NOT NULL,
+    -- Snapshot of balance after this payment for amortization tracking
+    balance_after    money_with_currency,
+    notes            text,
+    created_at       timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_debt_payments_debt_id ON debt_payments (debt_id);
+CREATE INDEX idx_debt_payments_date    ON debt_payments (debt_id, payment_date DESC);
+CREATE INDEX idx_debt_payments_txn_id  ON debt_payments (transaction_id)
+    WHERE transaction_id IS NOT NULL;
+
+
+-- ============================================================
+--  UPDATED_AT TRIGGER
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$;
+
+DO $$
+DECLARE t text;
+BEGIN
+    FOREACH t IN ARRAY ARRAY[
+        'users', 'accounts', 'transactions',
+        'recurring_items', 'debts'
+    ] LOOP
+        EXECUTE format(
+            'CREATE TRIGGER trg_%I_updated_at
+             BEFORE UPDATE ON %I
+             FOR EACH ROW EXECUTE FUNCTION set_updated_at()',
+            t, t
+        );
+    END LOOP;
+END;
+$$;
+
+
+-- ============================================================
+--  ACCOUNT BALANCE TRIGGER
+--  Keeps accounts.balance in sync on transaction changes.
+--  Uses ex_money_sql operator + for composite type arithmetic.
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION sync_account_balance()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        UPDATE accounts
+        SET balance = balance + ((-OLD.amount.amount)::numeric, OLD.amount.currency_code)::money_with_currency
+        WHERE id = OLD.account_id;
+        RETURN OLD;
+    ELSIF TG_OP = 'UPDATE' AND OLD.account_id = NEW.account_id THEN
+        UPDATE accounts
+        SET balance = balance
+                    + ((-OLD.amount.amount)::numeric, OLD.amount.currency_code)::money_with_currency
+                    + NEW.amount
+        WHERE id = NEW.account_id;
+    ELSIF TG_OP = 'UPDATE' AND OLD.account_id <> NEW.account_id THEN
+        UPDATE accounts
+        SET balance = balance + ((-OLD.amount.amount)::numeric, OLD.amount.currency_code)::money_with_currency
+        WHERE id = OLD.account_id;
+        UPDATE accounts SET balance = balance + NEW.amount WHERE id = NEW.account_id;
+    ELSE
+        UPDATE accounts SET balance = balance + NEW.amount WHERE id = NEW.account_id;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_transactions_balance
+AFTER INSERT OR UPDATE OF amount, account_id OR DELETE
+ON transactions
+FOR EACH ROW EXECUTE FUNCTION sync_account_balance();
+
+
+-- ============================================================
+--  USEFUL VIEWS
+-- ============================================================
+
+-- Monthly spend per category (expenses only, no transfers)
+CREATE VIEW v_monthly_category_spend AS
+SELECT
+    a.user_id,
+    DATE_TRUNC('month', t.transaction_date)::date AS month,
+    c.id    AS category_id,
+    c.name  AS category_name,
+    -- ex_money_sql provides sum() aggregate for money_with_currency
+    SUM(t.amount) FILTER (WHERE (t.amount).amount < 0) AS total_spent,
+    COUNT(*)                                            AS transaction_count
+FROM transactions t
+JOIN accounts    a ON a.id = t.account_id
+LEFT JOIN categories c ON c.id = t.category_id
+WHERE t.is_transfer = false
+GROUP BY a.user_id, month, c.id, c.name;
+
+
+-- Net worth per user (assets minus liabilities)
+CREATE VIEW v_net_worth AS
+SELECT
+    user_id,
+    SUM((balance).amount) FILTER (WHERE type NOT IN ('credit','loan','mortgage')) AS assets,
+    SUM((balance).amount) FILTER (WHERE type IN ('credit','loan','mortgage'))     AS liabilities,
+    SUM(CASE WHEN type NOT IN ('credit','loan','mortgage')
+             THEN (balance).amount ELSE -(balance).amount END)                   AS net_worth
+FROM accounts
+WHERE is_active = true AND include_in_net_worth = true
+GROUP BY user_id;
+
+
+-- Debt summary with simple payoff estimate
+CREATE VIEW v_debt_summary AS
+SELECT
+    user_id,
+    id,
+    name,
+    type,
+    (current_balance).amount  AS balance,
+    (current_balance).currency_code AS currency,
+    interest_rate,
+    (minimum_payment).amount  AS min_payment,
+    due_date,
+    CASE
+        WHEN (minimum_payment).amount > 0 AND interest_rate > 0 THEN
+            CEIL(
+                -LN(1 - (interest_rate / 12 * (current_balance).amount
+                          / (minimum_payment).amount))
+                / LN(1 + interest_rate / 12)
+            )
+        WHEN (minimum_payment).amount > 0 THEN
+            CEIL((current_balance).amount / (minimum_payment).amount)
+        ELSE NULL
+    END AS estimated_months_to_payoff
+FROM debts
+WHERE is_active = true;
