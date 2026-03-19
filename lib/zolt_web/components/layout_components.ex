@@ -113,7 +113,7 @@ defmodule ZoltWeb.LayoutComponents do
 
   def sidebar_heading(assigns) do
     ~H"""
-    <h3 class={["mb-1 px-2 text-xs/6 font-medium text-text-muted", @class]} {@rest}>
+    <h3 class={["mb-1 px-2 text-xs/6 font-medium text-muted-foreground", @class]} {@rest}>
       {render_slot(@inner_block)}
     </h3>
     """
@@ -130,7 +130,7 @@ defmodule ZoltWeb.LayoutComponents do
       <%!-- Active indicator bar --%>
       <span
         :if={@current}
-        class="absolute inset-y-2 -left-4 w-0.5 rounded-full bg-text"
+        class="absolute inset-y-2 -left-4 w-0.5 rounded-full bg-foreground"
       />
       <.link
         :if={@rest[:href] || @rest[:navigate] || @rest[:patch]}
@@ -155,11 +155,9 @@ defmodule ZoltWeb.LayoutComponents do
   defp sidebar_item_classes do
     [
       "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left",
-      "text-base/6 font-medium text-text sm:py-2 sm:text-sm/5",
-      "hover:bg-bg-subtle",
-      "active:bg-bg-subtle",
+      "text-base/6 font-medium text-foreground sm:py-2 sm:text-sm/5",
+      "hover:bg-muted active:bg-muted",
       "data-[current]:font-semibold",
-      "dark:hover:bg-surface-raised dark:active:bg-surface-raised",
     ]
   end
 
@@ -194,7 +192,7 @@ defmodule ZoltWeb.LayoutComponents do
 
   def navbar_divider(assigns) do
     ~H"""
-    <div aria-hidden="true" class={["h-6 w-px bg-border-strong", @class]} {@rest} />
+    <div aria-hidden="true" class={["h-6 w-px bg-border", @class]} {@rest} />
     """
   end
 
@@ -230,7 +228,7 @@ defmodule ZoltWeb.LayoutComponents do
       <%!-- Active indicator bar --%>
       <span
         :if={@current}
-        class="absolute inset-x-2 -bottom-2.5 h-0.5 rounded-full bg-text"
+        class="absolute inset-x-2 -bottom-2.5 h-0.5 rounded-full bg-foreground"
       />
       <.link
         :if={@rest[:href] || @rest[:navigate] || @rest[:patch]}
@@ -255,10 +253,8 @@ defmodule ZoltWeb.LayoutComponents do
   defp navbar_item_classes do
     [
       "relative flex min-w-0 items-center gap-3 rounded-lg p-2 text-left",
-      "text-base/6 font-medium text-text sm:text-sm/5",
-      "hover:bg-bg-subtle",
-      "active:bg-bg-subtle",
-      "dark:hover:bg-surface-raised dark:active:bg-surface-raised",
+      "text-base/6 font-medium text-foreground sm:text-sm/5",
+      "hover:bg-muted active:bg-muted",
     ]
   end
 
@@ -334,7 +330,7 @@ defmodule ZoltWeb.LayoutComponents do
       :if={@rest[:href] || @rest[:navigate] || @rest[:patch]}
       class={[
         if(@square, do: "rounded-[20%]", else: "rounded-full"),
-        "relative inline-grid focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "relative inline-grid focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         @class
       ]}
       {@rest}
@@ -345,7 +341,7 @@ defmodule ZoltWeb.LayoutComponents do
       :if={!(@rest[:href] || @rest[:navigate] || @rest[:patch])}
       class={[
         if(@square, do: "rounded-[20%]", else: "rounded-full"),
-        "relative inline-grid focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "relative inline-grid focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         @class
       ]}
       {@rest}

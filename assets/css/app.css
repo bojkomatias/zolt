@@ -26,43 +26,81 @@
 
 /* ============================================================
    Design tokens — register with Tailwind so they are available
-   as utility classes, e.g. bg-bg, text-text-muted, border-border
+   as utility classes, e.g. bg-background, text-foreground, etc.
    ============================================================ */
 
 @theme {
-  /* Backgrounds */
-  --color-bg: var(--bg);
-  --color-bg-subtle: var(--bg-subtle);
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 
-  /* Borders */
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
+  /* Core */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
 
-  /* Text */
-  --color-text: var(--text);
-  --color-text-muted: var(--text-muted);
-  --color-text-faint: var(--text-faint);
+  /* Card */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
 
-  /* Accent — primary interactive colour */
+  /* Popover */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Primary */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  /* Secondary */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Muted */
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Accent */
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-subtle: var(--accent-subtle);
-  --color-accent-fg: var(--accent-fg);
+  --color-accent-foreground: var(--accent-foreground);
 
-  /* Semantic — positive / negative (finance) */
+  /* Destructive */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Border / Input / Ring */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Semantic — positive / negative / warning (finance) */
   --color-positive: var(--positive);
   --color-positive-subtle: var(--positive-subtle);
-  --color-positive-fg: var(--positive-fg);
+  --color-positive-foreground: var(--positive-foreground);
 
   --color-negative: var(--negative);
   --color-negative-subtle: var(--negative-subtle);
-  --color-negative-fg: var(--negative-fg);
+  --color-negative-foreground: var(--negative-foreground);
 
   --color-warning: var(--warning);
   --color-warning-subtle: var(--warning-subtle);
-  --color-warning-fg: var(--warning-fg);
+  --color-warning-foreground: var(--warning-foreground);
 }
 
 /* ============================================================
@@ -71,41 +109,54 @@
 
 :root,
 [data-theme="light"] {
-  /* Backgrounds */
-  --bg: #f8f9fb;
-  --bg-subtle: #f0f2f5;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-
-  /* Borders */
-  --border: #e2e6eb;
-  --border-strong: #c8cfd8;
-
-  /* Text */
-  --text: #111827;
-  --text-muted: #4b5563;
-  --text-faint: #9ca3af;
-
-  /* Accent — slate-blue */
-  --accent: #4f6ef7;
-  --accent-hover: #3b5bf5;
-  --accent-subtle: #eef1fe;
-  --accent-fg: #ffffff;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 
   /* Positive — green */
-  --positive: #16a34a;
-  --positive-subtle: #f0fdf4;
-  --positive-fg: #166534;
+  --positive: oklch(0.527 0.154 150.069);
+  --positive-subtle: oklch(0.982 0.018 150.069);
+  --positive-foreground: oklch(0.337 0.1 150.069);
 
   /* Negative — red */
-  --negative: #dc2626;
-  --negative-subtle: #fef2f2;
-  --negative-fg: #991b1b;
+  --negative: oklch(0.577 0.245 27.325);
+  --negative-subtle: oklch(0.971 0.013 17.38);
+  --negative-foreground: oklch(0.396 0.141 25.723);
 
   /* Warning — amber */
-  --warning: #d97706;
-  --warning-subtle: #fffbeb;
-  --warning-fg: #92400e;
+  --warning: oklch(0.666 0.179 58.318);
+  --warning-subtle: oklch(0.987 0.022 95.277);
+  --warning-foreground: oklch(0.421 0.095 57.708);
 }
 
 /* ============================================================
@@ -113,81 +164,105 @@
    ============================================================ */
 
 [data-theme="dark"] {
-  /* Backgrounds */
-  --bg: #0f1117;
-  --bg-subtle: #161b27;
-  --surface: #1a2030;
-  --surface-raised: #202636;
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.269 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.371 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.439 0 0);
 
-  /* Borders */
-  --border: #2a3348;
-  --border-strong: #3a4560;
+  /* Positive — green (brighter in dark context) */
+  --positive: oklch(0.696 0.17 151.3);
+  --positive-subtle: oklch(0.205 0.04 150.069);
+  --positive-foreground: oklch(0.857 0.085 150.069);
 
-  /* Text */
-  --text: #f1f4f9;
-  --text-muted: #8b96aa;
-  --text-faint: #4b5568;
+  /* Negative — red (brighter in dark context) */
+  --negative: oklch(0.704 0.191 22.216);
+  --negative-subtle: oklch(0.205 0.04 17.38);
+  --negative-foreground: oklch(0.857 0.099 22.216);
 
-  /* Accent — brighter in dark context */
-  --accent: #6b86f8;
-  --accent-hover: #849af9;
-  --accent-subtle: #1e2a4a;
-  --accent-fg: #ffffff;
-
-  /* Positive */
-  --positive: #4ade80;
-  --positive-subtle: #052e16;
-  --positive-fg: #86efac;
-
-  /* Negative */
-  --negative: #f87171;
-  --negative-subtle: #2d0a0a;
-  --negative-fg: #fca5a5;
-
-  /* Warning */
-  --warning: #fbbf24;
-  --warning-subtle: #2d1a00;
-  --warning-fg: #fde68a;
+  /* Warning — amber (brighter in dark context) */
+  --warning: oklch(0.769 0.163 70.08);
+  --warning-subtle: oklch(0.205 0.04 70.08);
+  --warning-foreground: oklch(0.9 0.08 85.0);
 }
 
 /* System preference fallback — only applies when no data-theme is set */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    /* Backgrounds */
-    --bg: #0f1117;
-    --bg-subtle: #161b27;
-    --surface: #1a2030;
-    --surface-raised: #202636;
-
-    /* Borders */
-    --border: #2a3348;
-    --border-strong: #3a4560;
-
-    /* Text */
-    --text: #f1f4f9;
-    --text-muted: #8b96aa;
-    --text-faint: #4b5568;
-
-    /* Accent */
-    --accent: #6b86f8;
-    --accent-hover: #849af9;
-    --accent-subtle: #1e2a4a;
-    --accent-fg: #ffffff;
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.269 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.371 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: oklch(0.985 0 0);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.439 0 0);
 
     /* Positive */
-    --positive: #4ade80;
-    --positive-subtle: #052e16;
-    --positive-fg: #86efac;
+    --positive: oklch(0.696 0.17 151.3);
+    --positive-subtle: oklch(0.205 0.04 150.069);
+    --positive-foreground: oklch(0.857 0.085 150.069);
 
     /* Negative */
-    --negative: #f87171;
-    --negative-subtle: #2d0a0a;
-    --negative-fg: #fca5a5;
+    --negative: oklch(0.704 0.191 22.216);
+    --negative-subtle: oklch(0.205 0.04 17.38);
+    --negative-foreground: oklch(0.857 0.099 22.216);
 
     /* Warning */
-    --warning: #fbbf24;
-    --warning-subtle: #2d1a00;
-    --warning-fg: #fde68a;
+    --warning: oklch(0.769 0.163 70.08);
+    --warning-subtle: oklch(0.205 0.04 70.08);
+    --warning-foreground: oklch(0.9 0.08 85.0);
   }
 }
 
@@ -196,8 +271,8 @@
    ============================================================ */
 
 html {
-  background-color: var(--bg);
-  color: var(--text);
+  background-color: var(--background);
+  color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -207,3 +282,16 @@ html {
 *::after {
   border-color: var(--border);
 }
+```
+
+Here's a summary of what changed and why:
+
+**Token naming** — all core variables now follow the shadcn convention exactly (`--background`, `--foreground`, `--card`, `--primary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, sidebar, and chart tokens). The `@theme` block maps each to a `--color-*` Tailwind utility so you get classes like `bg-background`, `text-muted-foreground`, `border-border`, etc.
+
+**Radius** — `--radius` is now a single base value with the computed variants (`--radius-sm/md/lg/xl`) following the shadcn pattern.
+
+**Finance semantics preserved** — `--positive`, `--negative`, and `--warning` (with their `*-subtle` and `*-foreground` counterparts) are kept as project-specific extensions. The naming was updated from `*-fg` → `*-foreground` to stay consistent with the shadcn naming convention throughout.
+
+**All colors converted to `oklch`** — the old hex finance tokens were translated to perceptually uniform `oklch` values so they blend naturally with the rest of the palette.
+
+**Dark mode structure unchanged** — the `data-theme="dark"` attribute and system preference fallback `@media (prefers-color-scheme: dark)` all work exactly as before.

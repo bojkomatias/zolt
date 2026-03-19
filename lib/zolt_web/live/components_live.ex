@@ -26,8 +26,8 @@ defmodule ZoltWeb.ComponentsLive do
       <div class="max-w-2xl mx-auto py-10 space-y-16">
 
         <div>
-          <h1 class="text-2xl font-bold text-text">Component Showcase</h1>
-          <p class="mt-1 text-sm text-text-muted">
+          <h1 class="text-2xl font-bold text-foreground">Component Showcase</h1>
+          <p class="mt-1 text-sm text-muted-foreground">
             Visual reference for <code class="font-mono text-accent">ZoltWeb.FormComponents</code>.
           </p>
         </div>
@@ -35,7 +35,7 @@ defmodule ZoltWeb.ComponentsLive do
         <%!-- ── Input ──────────────────────────────────────────────────── --%>
         <section class="space-y-6">
           <div class="border-b border-border pb-2">
-            <h2 class="text-base font-semibold text-text">Input</h2>
+            <h2 class="text-base font-semibold text-foreground">Input</h2>
           </div>
 
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -115,7 +115,7 @@ defmodule ZoltWeb.ComponentsLive do
         <%!-- ── Textarea ───────────────────────────────────────────────── --%>
         <section class="space-y-6">
           <div class="border-b border-border pb-2">
-            <h2 class="text-base font-semibold text-text">Textarea</h2>
+            <h2 class="text-base font-semibold text-foreground">Textarea</h2>
           </div>
 
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -162,7 +162,7 @@ defmodule ZoltWeb.ComponentsLive do
         <%!-- ── Select ────────────────────────────────────────────────── --%>
         <section class="space-y-6">
           <div class="border-b border-border pb-2">
-            <h2 class="text-base font-semibold text-text">Select</h2>
+            <h2 class="text-base font-semibold text-foreground">Select</h2>
           </div>
 
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -249,7 +249,7 @@ defmodule ZoltWeb.ComponentsLive do
         <%!-- ── Checkbox ───────────────────────────────────────────────── --%>
         <section class="space-y-6">
           <div class="border-b border-border pb-2">
-            <h2 class="text-base font-semibold text-text">Checkbox</h2>
+            <h2 class="text-base font-semibold text-foreground">Checkbox</h2>
           </div>
 
           <div class="space-y-4">
@@ -295,7 +295,7 @@ defmodule ZoltWeb.ComponentsLive do
 
           <%!-- CheckboxGroup via checkbox_field / checkbox_group --%>
           <div class="pt-2">
-            <p class="text-sm font-medium text-text mb-3">Group</p>
+            <p class="text-sm font-medium text-foreground mb-3">Group</p>
             <.checkbox_group>
               <.checkbox_field>
                 <.checkbox id="grp-a" name="grp[]" value="income" checked={false} />
@@ -321,7 +321,7 @@ defmodule ZoltWeb.ComponentsLive do
         <%!-- ── Fieldset ──────────────────────────────────────────────── --%>
         <section class="space-y-6">
           <div class="border-b border-border pb-2">
-            <h2 class="text-base font-semibold text-text">Fieldset</h2>
+            <h2 class="text-base font-semibold text-foreground">Fieldset</h2>
           </div>
 
           <.fieldset>

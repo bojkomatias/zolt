@@ -43,25 +43,36 @@ defmodule ZoltWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class={[
+        "fixed top-4 right-4 z-50 w-80 sm:w-96",
+        "flex items-start gap-3 rounded-lg border p-4 shadow-md",
+        "bg-card text-card-foreground",
+        @kind == :info && "border-border",
+        @kind == :error && "border-destructive/40 bg-destructive/5"
+      ]}
       {@rest}
     >
-      <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
-      ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
-        </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
-        </button>
+      <.icon
+        :if={@kind == :info}
+        name="hero-information-circle"
+        class="mt-0.5 size-5 shrink-0 text-muted-foreground"
+      />
+      <.icon
+        :if={@kind == :error}
+        name="hero-exclamation-circle"
+        class="mt-0.5 size-5 shrink-0 text-destructive"
+      />
+      <div class="min-w-0 flex-1">
+        <p :if={@title} class="text-sm font-semibold">{@title}</p>
+        <p class={["text-sm", @title && "text-muted-foreground"]}>{msg}</p>
       </div>
+      <button
+        type="button"
+        class="shrink-0 cursor-pointer text-muted-foreground transition-colors hover:text-foreground"
+        aria-label={gettext("close")}
+      >
+        <.icon name="hero-x-mark" class="size-4" />
+      </button>
     </div>
     """
   end
@@ -105,28 +116,26 @@ defmodule ZoltWeb.CoreComponents do
       "relative isolate inline-flex items-center justify-center gap-x-2 rounded-lg border",
       "text-base/6 font-semibold",
       "px-3.5 py-2.5 sm:px-3 sm:py-1.5 sm:text-sm/6",
-      "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+      "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
       "disabled:opacity-50",
     ]
 
     cond do
       outline ->
         base ++ [
-          "border-border-strong text-text",
-          "hover:bg-bg-subtle",
-          "dark:border-border dark:text-text dark:hover:bg-surface-raised",
+          "border-input text-foreground",
+          "hover:bg-muted",
         ]
       plain ->
         base ++ [
-          "border-transparent text-text",
-          "hover:bg-bg-subtle",
-          "dark:text-text dark:hover:bg-surface-raised",
+          "border-transparent text-foreground",
+          "hover:bg-muted",
         ]
       true ->
         base ++ [
-          "border-transparent bg-accent text-accent-fg",
-          "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.5rem-1px)] before:bg-accent before:shadow-sm",
-          "dark:before:hidden dark:bg-accent",
+          "border-transparent bg-primary text-primary-foreground",
+          "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.5rem-1px)] before:bg-primary before:shadow-sm",
+          "dark:before:hidden dark:bg-primary",
           "after:absolute after:inset-0 after:-z-10 after:rounded-[calc(0.5rem-1px)]",
           "hover:after:bg-white/10 active:after:bg-white/10",
           "dark:border-white/5 dark:after:-inset-px dark:after:rounded-lg",
@@ -145,10 +154,10 @@ defmodule ZoltWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
       <div>
-        <h1 class="text-2xl/8 font-semibold text-text sm:text-xl/8">
+        <h1 class="text-2xl/8 font-semibold text-foreground sm:text-xl/8">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-base/7 text-text-muted sm:text-sm/6">
+        <p :if={@subtitle != []} class="text-base/7 text-muted-foreground sm:text-sm/6">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -165,7 +174,7 @@ defmodule ZoltWeb.CoreComponents do
 
   def text(assigns) do
     ~H"""
-    <p data-slot="text" class={["text-base/6 text-text-muted sm:text-sm/6", @class]} {@rest}>
+    <p data-slot="text" class={["text-base/6 text-muted-foreground sm:text-sm/6", @class]} {@rest}>
       {render_slot(@inner_block)}
     </p>
     """
@@ -179,8 +188,7 @@ defmodule ZoltWeb.CoreComponents do
     ~H"""
     <.link
       class={[
-        "text-text underline decoration-text-muted hover:decoration-text",
-        "dark:decoration-text-faint dark:hover:decoration-text",
+        "text-foreground underline decoration-muted-foreground hover:decoration-foreground",
         @class
       ]}
       {@rest}
@@ -196,7 +204,7 @@ defmodule ZoltWeb.CoreComponents do
 
   def strong(assigns) do
     ~H"""
-    <strong class={["font-medium text-text", @class]} {@rest}>
+    <strong class={["font-medium text-foreground", @class]} {@rest}>
       {render_slot(@inner_block)}
     </strong>
     """
@@ -210,9 +218,8 @@ defmodule ZoltWeb.CoreComponents do
     ~H"""
     <code
       class={[
-        "rounded-sm border border-border bg-bg-subtle px-0.5",
-        "text-sm font-medium text-text sm:text-[0.8125rem]",
-        "dark:border-border dark:bg-surface",
+        "rounded-sm border border-border bg-muted px-0.5",
+        "text-sm font-medium text-foreground sm:text-[0.8125rem]",
         @class
       ]}
       {@rest}
@@ -277,7 +284,7 @@ defmodule ZoltWeb.CoreComponents do
       :if={@rest[:href] || @rest[:navigate] || @rest[:patch]}
       class={[
         "group relative inline-flex rounded-md",
-        "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         @class
       ]}
       {@rest}
@@ -288,7 +295,7 @@ defmodule ZoltWeb.CoreComponents do
       :if={!(@rest[:href] || @rest[:navigate] || @rest[:patch])}
       class={[
         "group relative inline-flex rounded-md",
-        "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         @class
       ]}
       {@rest}
@@ -299,8 +306,6 @@ defmodule ZoltWeb.CoreComponents do
   end
 
   defp badge_color(color), do: Map.get(@badge_colors, color, @badge_colors["zinc"])
-
-
 
   @doc """
   Renders a table with generic styling.
@@ -337,8 +342,8 @@ defmodule ZoltWeb.CoreComponents do
     <div class="flow-root">
       <div class="overflow-x-auto whitespace-nowrap">
         <div class="inline-block min-w-full align-middle">
-          <table class="min-w-full text-left text-sm/6 text-text">
-            <thead class="text-text-muted">
+          <table class="min-w-full text-left text-sm/6 text-foreground">
+            <thead class="text-muted-foreground">
               <tr>
                 <th
                   :for={col <- @col}
@@ -355,16 +360,19 @@ defmodule ZoltWeb.CoreComponents do
               <tr
                 :for={row <- @rows}
                 id={@row_id && @row_id.(row)}
-                class={[@row_click && "hover:bg-bg-subtle cursor-pointer"]}
+                class={[@row_click && "hover:bg-muted cursor-pointer"]}
               >
                 <td
                   :for={col <- @col}
                   phx-click={@row_click && @row_click.(row)}
-                  class="relative px-4 py-4 border-b border-border first:pl-2 last:pr-2"
+                  class="relative border-b border-border px-4 py-4 first:pl-2 last:pr-2"
                 >
                   {render_slot(col, @row_item.(row))}
                 </td>
-                <td :if={@action != []} class="relative px-4 py-4 border-b border-border last:pr-2 w-0">
+                <td
+                  :if={@action != []}
+                  class="relative w-0 border-b border-border px-4 py-4 last:pr-2"
+                >
                   <div class="flex gap-4 font-semibold">
                     <%= for action <- @action do %>
                       {render_slot(action, @row_item.(row))}
@@ -398,10 +406,10 @@ defmodule ZoltWeb.CoreComponents do
     ~H"""
     <dl class="grid grid-cols-1 text-base/6 sm:grid-cols-[min(50%,20rem)_auto] sm:text-sm/6">
       <div :for={item <- @item} class="contents">
-        <dt class="col-start-1 border-t border-border pt-3 text-text-muted first:border-none sm:py-3">
+        <dt class="col-start-1 border-t border-border pt-3 text-muted-foreground first:border-none sm:py-3">
           {item.title}
         </dt>
-        <dd class="pt-1 pb-3 text-text sm:border-t sm:border-border sm:py-3 sm:[&:nth-child(2)]:border-none">
+        <dd class="pb-3 pt-1 text-foreground sm:border-t sm:border-border sm:py-3 sm:[&:nth-child(2)]:border-none">
           {render_slot(item)}
         </dd>
       </div>

@@ -22,21 +22,21 @@ defmodule ZoltWeb.UsersLive do
 
       <.table id="users" rows={@users}>
         <:col :let={user} label="Name">
-          <span class="font-medium text-text">{user.full_name || "—"}</span>
+          <span class="font-medium text-foreground">{user.full_name || "—"}</span>
         </:col>
         <:col :let={user} label="Email">
-          <span class="text-text-muted">{user.email}</span>
+          <span class="text-muted-foreground">{user.email}</span>
         </:col>
         <:col :let={user} label="Currency">
-          <span class="font-mono text-xs bg-bg-subtle border border-border rounded px-1.5 py-0.5">
+          <span class="font-mono text-xs bg-muted border border-border rounded px-1.5 py-0.5">
             {user.default_currency}
           </span>
         </:col>
         <:col :let={user} label="Timezone">
-          <span class="text-text-muted">{user.timezone}</span>
+          <span class="text-muted-foreground">{user.timezone}</span>
         </:col>
         <:col :let={user} label="Joined">
-          <span class="text-text-muted">{Calendar.strftime(user.inserted_at, "%b %d, %Y")}</span>
+          <span class="text-muted-foreground">{Calendar.strftime(user.inserted_at, "%b %d, %Y")}</span>
         </:col>
       </.table>
     </Layouts.app>

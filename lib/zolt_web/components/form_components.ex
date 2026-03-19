@@ -39,7 +39,7 @@ defmodule ZoltWeb.FormComponents do
     <legend
       data-slot="legend"
       class={[
-        "text-base/6 font-semibold text-text",
+        "text-base/6 font-semibold text-foreground",
         "data-disabled:opacity-50 sm:text-sm/6",
         @class
       ]}
@@ -96,7 +96,7 @@ defmodule ZoltWeb.FormComponents do
       data-slot="label"
       for={@for}
       class={[
-        "text-sm/6 font-medium text-text select-none",
+        "text-sm/6 font-medium text-foreground select-none",
         "data-disabled:opacity-50",
         @class
       ]}
@@ -116,7 +116,7 @@ defmodule ZoltWeb.FormComponents do
     <p
       data-slot="description"
       class={[
-        "text-sm/6 text-text-muted data-disabled:opacity-50",
+        "text-sm/6 text-muted-foreground data-disabled:opacity-50",
         @class
       ]}
       {@rest}
@@ -130,7 +130,7 @@ defmodule ZoltWeb.FormComponents do
 
   def error(assigns) do
     ~H"""
-    <p data-slot="error" class="mt-1.5 flex gap-2 items-center text-sm text-negative">
+    <p data-slot="error" class="mt-1.5 flex items-center gap-2 text-sm text-negative">
       <.icon name="hero-exclamation-circle" class="size-4 shrink-0" />
       {render_slot(@inner_block)}
     </p>
@@ -185,11 +185,11 @@ defmodule ZoltWeb.FormComponents do
         data-slot="control"
         class={[
           "relative block w-full mt-3",
-          "before:absolute before:inset-px before:rounded-[calc(0.5rem-1px)] before:bg-surface before:shadow-sm",
+          "before:absolute before:inset-px before:rounded-[calc(0.5rem-1px)] before:bg-card before:shadow-sm",
           "dark:before:hidden",
           "after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-transparent after:ring-inset",
-          "focus-within:after:ring-2 focus-within:after:ring-accent",
-          "has-disabled:opacity-50 has-disabled:before:bg-bg-subtle has-disabled:before:shadow-none"
+          "focus-within:after:ring-2 focus-within:after:ring-ring",
+          "has-disabled:opacity-50 has-disabled:before:bg-muted has-disabled:before:shadow-none"
         ]}
       >
         <input
@@ -201,15 +201,12 @@ defmodule ZoltWeb.FormComponents do
           class={[
             "relative block w-full appearance-none rounded-lg",
             "px-3.5 py-2.5 sm:px-3 sm:py-1.5",
-            "text-base/6 text-text placeholder:text-text-faint sm:text-sm/6",
-            "border border-border-strong hover:border-border-strong/70",
-            "dark:border-border dark:hover:border-border-strong",
-            "bg-transparent dark:bg-surface",
+            "text-base/6 text-foreground placeholder:text-muted-foreground/60 sm:text-sm/6",
+            "border border-input hover:border-input/70",
+            "bg-transparent dark:bg-card",
             "focus:outline-none",
             "data-[invalid]:border-negative data-[invalid]:hover:border-negative",
-            "dark:data-[invalid]:border-negative dark:data-[invalid]:hover:border-negative",
             "disabled:border-border disabled:opacity-50",
-            "dark:disabled:border-border dark:disabled:bg-bg-subtle",
             "dark:[color-scheme:dark]"
           ]}
           {@rest}
@@ -220,7 +217,6 @@ defmodule ZoltWeb.FormComponents do
     """
   end
 
-  # ── Textarea
   # ── Textarea ──────────────────────────────────────────────────────────────
 
   attr :id, :any, default: nil
@@ -258,11 +254,11 @@ defmodule ZoltWeb.FormComponents do
         data-slot="control"
         class={[
           "relative block w-full mt-3",
-          "before:absolute before:inset-px before:rounded-[calc(0.5rem-1px)] before:bg-surface before:shadow-sm",
+          "before:absolute before:inset-px before:rounded-[calc(0.5rem-1px)] before:bg-card before:shadow-sm",
           "dark:before:hidden",
           "after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-transparent after:ring-inset",
-          "focus-within:after:ring-2 focus-within:after:ring-accent",
-          "has-disabled:opacity-50 has-disabled:before:bg-bg-subtle has-disabled:before:shadow-none"
+          "focus-within:after:ring-2 focus-within:after:ring-ring",
+          "has-disabled:opacity-50 has-disabled:before:bg-muted has-disabled:before:shadow-none"
         ]}
       >
         <textarea
@@ -272,15 +268,12 @@ defmodule ZoltWeb.FormComponents do
           class={[
             "relative block h-full w-full appearance-none rounded-lg",
             "px-3.5 py-2.5 sm:px-3 sm:py-1.5",
-            "text-base/6 text-text placeholder:text-text-faint sm:text-sm/6",
-            "border border-border-strong hover:border-border-strong/70",
-            "dark:border-border dark:hover:border-border-strong",
-            "bg-transparent dark:bg-surface",
+            "text-base/6 text-foreground placeholder:text-muted-foreground/60 sm:text-sm/6",
+            "border border-input hover:border-input/70",
+            "bg-transparent dark:bg-card",
             "focus:outline-none",
             "data-[invalid]:border-negative data-[invalid]:hover:border-negative",
-            "dark:data-[invalid]:border-negative dark:data-[invalid]:hover:border-negative",
             "disabled:border-border",
-            "dark:disabled:border-border dark:disabled:bg-bg-subtle",
             if(@resizable, do: "resize-y", else: "resize-none")
           ]}
           {@rest}
@@ -291,7 +284,6 @@ defmodule ZoltWeb.FormComponents do
     """
   end
 
-  # ── Checkbox
   # ── Checkbox ──────────────────────────────────────────────────────────────
 
   attr :class, :string, default: nil
@@ -387,13 +379,12 @@ defmodule ZoltWeb.FormComponents do
           <%!-- Visible box --%>
           <span class={[
             "relative isolate flex size-[1.125rem] items-center justify-center rounded-[0.3125rem] sm:size-4",
-            "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.3125rem-1px)] before:bg-surface before:shadow-sm",
-            "dark:before:hidden dark:bg-bg-subtle",
-            "border border-border-strong",
-            "peer-checked:border-accent peer-checked:bg-accent peer-checked:before:bg-accent",
-            "dark:peer-checked:border-accent dark:peer-checked:bg-accent",
-            "peer-hover:border-border-strong/70 peer-checked:peer-hover:border-accent",
-            "peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-accent",
+            "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.3125rem-1px)] before:bg-card before:shadow-sm",
+            "dark:before:hidden dark:bg-muted",
+            "border border-input",
+            "peer-checked:border-primary peer-checked:bg-primary peer-checked:before:bg-primary",
+            "peer-hover:border-input/70 peer-checked:peer-hover:border-primary",
+            "peer-focus:outline peer-focus:outline-2 peer-focus:outline-offset-2 peer-focus:outline-ring",
             "peer-disabled:opacity-50 peer-disabled:cursor-not-allowed",
             "after:absolute after:inset-0 after:rounded-[calc(0.3125rem-1px)] after:shadow-[inset_0_1px_theme(colors.white/15%)]",
             "dark:after:hidden"
@@ -413,7 +404,7 @@ defmodule ZoltWeb.FormComponents do
             </svg>
           </span>
         </span>
-        <span :if={@label} data-slot="label" class="text-sm/6 text-text select-none">
+        <span :if={@label} data-slot="label" class="text-sm/6 text-foreground select-none">
           {@label}
         </span>
       </label>
@@ -423,7 +414,6 @@ defmodule ZoltWeb.FormComponents do
     """
   end
 
-  # ── Select
   # ── Select ────────────────────────────────────────────────────────────────
 
   attr :id, :any, default: nil
@@ -463,11 +453,11 @@ defmodule ZoltWeb.FormComponents do
         data-slot="control"
         class={[
           "group relative block w-full mt-3",
-          "before:absolute before:inset-px before:rounded-[calc(0.5rem-1px)] before:bg-surface before:shadow-sm",
+          "before:absolute before:inset-px before:rounded-[calc(0.5rem-1px)] before:bg-card before:shadow-sm",
           "dark:before:hidden",
           "after:pointer-events-none after:absolute after:inset-0 after:rounded-lg after:ring-transparent after:ring-inset",
-          "has-[select:focus]:after:ring-2 has-[select:focus]:after:ring-accent",
-          "has-[select:disabled]:opacity-50 has-[select:disabled]:before:bg-bg-subtle has-[select:disabled]:before:shadow-none"
+          "has-[select:focus]:after:ring-2 has-[select:focus]:after:ring-ring",
+          "has-[select:disabled]:opacity-50 has-[select:disabled]:before:bg-muted has-[select:disabled]:before:shadow-none"
         ]}
       >
         <select
@@ -483,16 +473,13 @@ defmodule ZoltWeb.FormComponents do
               else: "pl-3.5 pr-10 sm:pl-3 sm:pr-9"
             ),
             "[&_optgroup]:font-semibold",
-            "text-base/6 text-text sm:text-sm/6",
-            "dark:*:text-text dark:*:bg-surface",
-            "border border-border-strong hover:border-border-strong/70",
-            "dark:border-border dark:hover:border-border-strong",
-            "bg-transparent dark:bg-surface",
+            "text-base/6 text-foreground sm:text-sm/6",
+            "dark:*:text-foreground dark:*:bg-card",
+            "border border-input hover:border-input/70",
+            "bg-transparent dark:bg-card",
             "focus:outline-none",
             "data-[invalid]:border-negative data-[invalid]:hover:border-negative",
-            "dark:data-[invalid]:border-negative dark:data-[invalid]:hover:border-negative",
-            "disabled:border-border disabled:opacity-100",
-            "dark:disabled:border-border dark:disabled:bg-bg-subtle"
+            "disabled:border-border disabled:opacity-100"
           ]}
           {@rest}
         >
@@ -507,7 +494,7 @@ defmodule ZoltWeb.FormComponents do
         >
           <.icon
             name="hero-chevron-up-down"
-            class="size-5 sm:size-4 text-text-muted group-has-[select:disabled]:text-text-faint"
+            class="size-5 sm:size-4 text-muted-foreground group-has-[select:disabled]:text-muted-foreground/60"
           />
         </span>
       </span>
