@@ -19,6 +19,7 @@ defmodule ZoltWeb.Router do
 
     get "/", PageController, :home
     live "/users", UsersLive
+    live "/components", ComponentsLive
   end
 
   # Other scopes may use custom stacks.
