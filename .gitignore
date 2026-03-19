@@ -35,10 +35,6 @@ zolt-*.tar
 npm-debug.log
 /assets/node_modules/
 
-# LLMs and agents
-CLAUDE.md
-.claude/skills
-
 # formatters, language servers
 .expert/
 .elixir_ls/

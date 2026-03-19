@@ -24,4 +24,186 @@
   display: contents;
 }
 
-/* This file is for your main application CSS */
+/* ============================================================
+   Design tokens — register with Tailwind so they are available
+   as utility classes, e.g. bg-bg, text-text-muted, border-border
+   ============================================================ */
+
+@theme {
+  /* Backgrounds */
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+
+  /* Borders */
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  /* Text */
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+
+  /* Accent — primary interactive colour */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-fg: var(--accent-fg);
+
+  /* Semantic — positive / negative (finance) */
+  --color-positive: var(--positive);
+  --color-positive-subtle: var(--positive-subtle);
+  --color-positive-fg: var(--positive-fg);
+
+  --color-negative: var(--negative);
+  --color-negative-subtle: var(--negative-subtle);
+  --color-negative-fg: var(--negative-fg);
+
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-fg: var(--warning-fg);
+}
+
+/* ============================================================
+   Light theme  (explicit + system fallback via prefers-color-scheme)
+   ============================================================ */
+
+:root,
+[data-theme="light"] {
+  /* Backgrounds */
+  --bg: #f8f9fb;
+  --bg-subtle: #f0f2f5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+
+  /* Borders */
+  --border: #e2e6eb;
+  --border-strong: #c8cfd8;
+
+  /* Text */
+  --text: #111827;
+  --text-muted: #4b5563;
+  --text-faint: #9ca3af;
+
+  /* Accent — slate-blue */
+  --accent: #4f6ef7;
+  --accent-hover: #3b5bf5;
+  --accent-subtle: #eef1fe;
+  --accent-fg: #ffffff;
+
+  /* Positive — green */
+  --positive: #16a34a;
+  --positive-subtle: #f0fdf4;
+  --positive-fg: #166534;
+
+  /* Negative — red */
+  --negative: #dc2626;
+  --negative-subtle: #fef2f2;
+  --negative-fg: #991b1b;
+
+  /* Warning — amber */
+  --warning: #d97706;
+  --warning-subtle: #fffbeb;
+  --warning-fg: #92400e;
+}
+
+/* ============================================================
+   Dark theme
+   ============================================================ */
+
+[data-theme="dark"] {
+  /* Backgrounds */
+  --bg: #0f1117;
+  --bg-subtle: #161b27;
+  --surface: #1a2030;
+  --surface-raised: #202636;
+
+  /* Borders */
+  --border: #2a3348;
+  --border-strong: #3a4560;
+
+  /* Text */
+  --text: #f1f4f9;
+  --text-muted: #8b96aa;
+  --text-faint: #4b5568;
+
+  /* Accent — brighter in dark context */
+  --accent: #6b86f8;
+  --accent-hover: #849af9;
+  --accent-subtle: #1e2a4a;
+  --accent-fg: #ffffff;
+
+  /* Positive */
+  --positive: #4ade80;
+  --positive-subtle: #052e16;
+  --positive-fg: #86efac;
+
+  /* Negative */
+  --negative: #f87171;
+  --negative-subtle: #2d0a0a;
+  --negative-fg: #fca5a5;
+
+  /* Warning */
+  --warning: #fbbf24;
+  --warning-subtle: #2d1a00;
+  --warning-fg: #fde68a;
+}
+
+/* System preference fallback — only applies when no data-theme is set */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    /* Backgrounds */
+    --bg: #0f1117;
+    --bg-subtle: #161b27;
+    --surface: #1a2030;
+    --surface-raised: #202636;
+
+    /* Borders */
+    --border: #2a3348;
+    --border-strong: #3a4560;
+
+    /* Text */
+    --text: #f1f4f9;
+    --text-muted: #8b96aa;
+    --text-faint: #4b5568;
+
+    /* Accent */
+    --accent: #6b86f8;
+    --accent-hover: #849af9;
+    --accent-subtle: #1e2a4a;
+    --accent-fg: #ffffff;
+
+    /* Positive */
+    --positive: #4ade80;
+    --positive-subtle: #052e16;
+    --positive-fg: #86efac;
+
+    /* Negative */
+    --negative: #f87171;
+    --negative-subtle: #2d0a0a;
+    --negative-fg: #fca5a5;
+
+    /* Warning */
+    --warning: #fbbf24;
+    --warning-subtle: #2d1a00;
+    --warning-fg: #fde68a;
+  }
+}
+
+/* ============================================================
+   Base resets
+   ============================================================ */
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  border-color: var(--border);
+}
