@@ -15,7 +15,7 @@ defmodule Zolt.MixProject do
       consolidate_protocols: Mix.env() != :dev,
       usage_rules: usage_rules()
     ]
-   end
+  end
 
   # Configuration for the OTP application.
   #

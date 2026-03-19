@@ -50,7 +50,8 @@ config :spark,
 
 config :zolt,
   ecto_repos: [Zolt.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  ash_domains: [Zolt.Finance, Zolt.Accounts]
 
 # Configure the endpoint
 config :zolt, ZoltWeb.Endpoint,
