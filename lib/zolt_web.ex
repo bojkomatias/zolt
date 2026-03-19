@@ -87,6 +87,7 @@ defmodule ZoltWeb do
       # Core UI components
       import ZoltWeb.CoreComponents
       import ZoltWeb.FormComponents
+      import ZoltWeb.LayoutComponents
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

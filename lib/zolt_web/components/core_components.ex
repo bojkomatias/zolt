@@ -76,30 +76,61 @@ defmodule ZoltWeb.CoreComponents do
       <.button navigate={~p"/"}>Home</.button>
   """
   attr :rest, :global, include: ~w(href navigate patch method download name value disabled)
-  attr :class, :any
-  attr :variant, :string, values: ~w(primary)
+  attr :class, :string, default: nil
+  attr :outline, :boolean, default: false
+  attr :plain, :boolean, default: false
   slot :inner_block, required: true
 
-  def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+  def button(assigns) do
+    ~H"""
+    <.link
+      :if={@rest[:href] || @rest[:navigate] || @rest[:patch]}
+      class={[button_classes(@outline, @plain), @class]}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </.link>
+    <button
+      :if={!(@rest[:href] || @rest[:navigate] || @rest[:patch])}
+      class={[button_classes(@outline, @plain), @class]}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </button>
+    """
+  end
 
-    assigns =
-      assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
-      end)
+  defp button_classes(outline, plain) do
+    base = [
+      "relative isolate inline-flex items-center justify-center gap-x-2 rounded-lg border",
+      "text-base/6 font-semibold",
+      "px-3.5 py-2.5 sm:px-3 sm:py-1.5 sm:text-sm/6",
+      "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+      "disabled:opacity-50",
+    ]
 
-    if rest[:href] || rest[:navigate] || rest[:patch] do
-      ~H"""
-      <.link class={@class} {@rest}>
-        {render_slot(@inner_block)}
-      </.link>
-      """
-    else
-      ~H"""
-      <button class={@class} {@rest}>
-        {render_slot(@inner_block)}
-      </button>
-      """
+    cond do
+      outline ->
+        base ++ [
+          "border-border-strong text-text",
+          "hover:bg-bg-subtle",
+          "dark:border-border dark:text-text dark:hover:bg-surface-raised",
+        ]
+      plain ->
+        base ++ [
+          "border-transparent text-text",
+          "hover:bg-bg-subtle",
+          "dark:text-text dark:hover:bg-surface-raised",
+        ]
+      true ->
+        base ++ [
+          "border-transparent bg-accent text-accent-fg",
+          "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.5rem-1px)] before:bg-accent before:shadow-sm",
+          "dark:before:hidden dark:bg-accent",
+          "after:absolute after:inset-0 after:-z-10 after:rounded-[calc(0.5rem-1px)]",
+          "hover:after:bg-white/10 active:after:bg-white/10",
+          "dark:border-white/5 dark:after:-inset-px dark:after:rounded-lg",
+        ]
     end
   end
 
@@ -114,10 +145,10 @@ defmodule ZoltWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8">
+        <h1 class="text-2xl/8 font-semibold text-text sm:text-xl/8">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="text-base/7 text-text-muted sm:text-sm/6">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -125,6 +156,151 @@ defmodule ZoltWeb.CoreComponents do
     </header>
     """
   end
+
+  # ── Text ──────────────────────────────────────────────────────────────────
+
+  attr :class, :string, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def text(assigns) do
+    ~H"""
+    <p data-slot="text" class={["text-base/6 text-text-muted sm:text-sm/6", @class]} {@rest}>
+      {render_slot(@inner_block)}
+    </p>
+    """
+  end
+
+  attr :class, :string, default: nil
+  attr :rest, :global, include: ~w(href navigate patch method)
+  slot :inner_block, required: true
+
+  def text_link(assigns) do
+    ~H"""
+    <.link
+      class={[
+        "text-text underline decoration-text-muted hover:decoration-text",
+        "dark:decoration-text-faint dark:hover:decoration-text",
+        @class
+      ]}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </.link>
+    """
+  end
+
+  attr :class, :string, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def strong(assigns) do
+    ~H"""
+    <strong class={["font-medium text-text", @class]} {@rest}>
+      {render_slot(@inner_block)}
+    </strong>
+    """
+  end
+
+  attr :class, :string, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def code(assigns) do
+    ~H"""
+    <code
+      class={[
+        "rounded-sm border border-border bg-bg-subtle px-0.5",
+        "text-sm font-medium text-text sm:text-[0.8125rem]",
+        "dark:border-border dark:bg-surface",
+        @class
+      ]}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </code>
+    """
+  end
+
+  # ── Badge ─────────────────────────────────────────────────────────────────
+
+  @badge_colors %{
+    "red"     => "bg-red-500/15 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+    "orange"  => "bg-orange-500/15 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400",
+    "amber"   => "bg-amber-400/20 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400",
+    "yellow"  => "bg-yellow-400/20 text-yellow-700 dark:bg-yellow-400/10 dark:text-yellow-300",
+    "lime"    => "bg-lime-400/20 text-lime-700 dark:bg-lime-400/10 dark:text-lime-300",
+    "green"   => "bg-green-500/15 text-green-700 dark:bg-green-500/10 dark:text-green-400",
+    "emerald" => "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+    "teal"    => "bg-teal-500/15 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300",
+    "cyan"    => "bg-cyan-400/20 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300",
+    "sky"     => "bg-sky-500/15 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
+    "blue"    => "bg-blue-500/15 text-blue-700 dark:text-blue-400",
+    "indigo"  => "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400",
+    "violet"  => "bg-violet-500/15 text-violet-700 dark:text-violet-400",
+    "purple"  => "bg-purple-500/15 text-purple-700 dark:text-purple-400",
+    "fuchsia" => "bg-fuchsia-400/15 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-400",
+    "pink"    => "bg-pink-400/15 text-pink-700 dark:bg-pink-400/10 dark:text-pink-400",
+    "rose"    => "bg-rose-400/15 text-rose-700 dark:bg-rose-400/10 dark:text-rose-400",
+    "zinc"    => "bg-zinc-600/10 text-zinc-700 dark:bg-white/5 dark:text-zinc-400",
+  }
+
+  attr :color, :string, default: "zinc", values: ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose zinc)
+  attr :class, :string, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def badge(assigns) do
+    ~H"""
+    <span
+      class={[
+        "inline-flex items-center gap-x-1.5 rounded-md px-1.5 py-0.5",
+        "text-sm/5 font-medium sm:text-xs/5",
+        badge_color(@color),
+        @class
+      ]}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </span>
+    """
+  end
+
+  attr :color, :string, default: "zinc", values: ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose zinc)
+  attr :class, :string, default: nil
+  attr :rest, :global, include: ~w(href navigate patch method)
+  slot :inner_block, required: true
+
+  def badge_button(assigns) do
+    ~H"""
+    <.link
+      :if={@rest[:href] || @rest[:navigate] || @rest[:patch]}
+      class={[
+        "group relative inline-flex rounded-md",
+        "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        @class
+      ]}
+      {@rest}
+    >
+      <.badge color={@color}>{render_slot(@inner_block)}</.badge>
+    </.link>
+    <button
+      :if={!(@rest[:href] || @rest[:navigate] || @rest[:patch])}
+      class={[
+        "group relative inline-flex rounded-md",
+        "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        @class
+      ]}
+      {@rest}
+    >
+      <.badge color={@color}>{render_slot(@inner_block)}</.badge>
+    </button>
+    """
+  end
+
+  defp badge_color(color), do: Map.get(@badge_colors, color, @badge_colors["zinc"])
+
+
 
   @doc """
   Renders a table with generic styling.
@@ -158,34 +334,49 @@ defmodule ZoltWeb.CoreComponents do
       end
 
     ~H"""
-    <table class="table table-zebra">
-      <thead>
-        <tr>
-          <th :for={col <- @col}>{col[:label]}</th>
-          <th :if={@action != []}>
-            <span class="sr-only">{gettext("Actions")}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-        <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
-          <td
-            :for={col <- @col}
-            phx-click={@row_click && @row_click.(row)}
-            class={@row_click && "hover:cursor-pointer"}
-          >
-            {render_slot(col, @row_item.(row))}
-          </td>
-          <td :if={@action != []} class="w-0 font-semibold">
-            <div class="flex gap-4">
-              <%= for action <- @action do %>
-                {render_slot(action, @row_item.(row))}
-              <% end %>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="flow-root">
+      <div class="overflow-x-auto whitespace-nowrap">
+        <div class="inline-block min-w-full align-middle">
+          <table class="min-w-full text-left text-sm/6 text-text">
+            <thead class="text-text-muted">
+              <tr>
+                <th
+                  :for={col <- @col}
+                  class="border-b border-border px-4 py-2 font-medium first:pl-2 last:pr-2"
+                >
+                  {col[:label]}
+                </th>
+                <th :if={@action != []} class="border-b border-border px-4 py-2 last:pr-2">
+                  <span class="sr-only">{gettext("Actions")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
+              <tr
+                :for={row <- @rows}
+                id={@row_id && @row_id.(row)}
+                class={[@row_click && "hover:bg-bg-subtle cursor-pointer"]}
+              >
+                <td
+                  :for={col <- @col}
+                  phx-click={@row_click && @row_click.(row)}
+                  class="relative px-4 py-4 border-b border-border first:pl-2 last:pr-2"
+                >
+                  {render_slot(col, @row_item.(row))}
+                </td>
+                <td :if={@action != []} class="relative px-4 py-4 border-b border-border last:pr-2 w-0">
+                  <div class="flex gap-4 font-semibold">
+                    <%= for action <- @action do %>
+                      {render_slot(action, @row_item.(row))}
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
     """
   end
 
@@ -205,14 +396,16 @@ defmodule ZoltWeb.CoreComponents do
 
   def list(assigns) do
     ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
-          <div>{render_slot(item)}</div>
-        </div>
-      </li>
-    </ul>
+    <dl class="grid grid-cols-1 text-base/6 sm:grid-cols-[min(50%,20rem)_auto] sm:text-sm/6">
+      <div :for={item <- @item} class="contents">
+        <dt class="col-start-1 border-t border-border pt-3 text-text-muted first:border-none sm:py-3">
+          {item.title}
+        </dt>
+        <dd class="pt-1 pb-3 text-text sm:border-t sm:border-border sm:py-3 sm:[&:nth-child(2)]:border-none">
+          {render_slot(item)}
+        </dd>
+      </div>
+    </dl>
     """
   end
 

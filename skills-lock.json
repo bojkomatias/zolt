@@ -36,6 +36,11 @@
       "sourceType": "github",
       "computedHash": "c94699590c44450c3520f7071642411247e685e65ce771ca5596911462001693"
     },
+    "extract": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "computedHash": "02321408deab942e102bd825d76c4cd6b5a5b0e6adb1060805327536995183f8"
+    },
     "frontend-design": {
       "source": "pbakaus/impeccable",
       "sourceType": "github",

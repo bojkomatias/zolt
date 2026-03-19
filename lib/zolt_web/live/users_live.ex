@@ -13,47 +13,32 @@ defmodule ZoltWeb.UsersLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="space-y-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-2xl font-bold">Users</h1>
-            <p class="text-base-content/60 text-sm mt-1">
-              {length(@users)} registered {if length(@users) == 1, do: "user", else: "users"}
-            </p>
-          </div>
-        </div>
+      <.header>
+        Users
+        <:subtitle>
+          {length(@users)} registered {if length(@users) == 1, do: "user", else: "users"}
+        </:subtitle>
+      </.header>
 
-        <div class="card bg-base-100 border border-base-300 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="table table-zebra w-full">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Currency</th>
-                  <th>Timezone</th>
-                  <th>Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr :for={user <- @users}>
-                  <td class="font-medium">{user.full_name || "—"}</td>
-                  <td class="text-base-content/70">{user.email}</td>
-                  <td>
-                    <span class="badge badge-ghost badge-sm font-mono">
-                      {user.default_currency}
-                    </span>
-                  </td>
-                  <td class="text-base-content/70 text-sm">{user.timezone}</td>
-                  <td class="text-base-content/70 text-sm">
-                    {Calendar.strftime(user.inserted_at, "%b %d, %Y")}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      <.table id="users" rows={@users}>
+        <:col :let={user} label="Name">
+          <span class="font-medium text-text">{user.full_name || "—"}</span>
+        </:col>
+        <:col :let={user} label="Email">
+          <span class="text-text-muted">{user.email}</span>
+        </:col>
+        <:col :let={user} label="Currency">
+          <span class="font-mono text-xs bg-bg-subtle border border-border rounded px-1.5 py-0.5">
+            {user.default_currency}
+          </span>
+        </:col>
+        <:col :let={user} label="Timezone">
+          <span class="text-text-muted">{user.timezone}</span>
+        </:col>
+        <:col :let={user} label="Joined">
+          <span class="text-text-muted">{Calendar.strftime(user.inserted_at, "%b %d, %Y")}</span>
+        </:col>
+      </.table>
     </Layouts.app>
     """
   end
