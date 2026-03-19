@@ -12,9 +12,10 @@ defmodule Zolt.MixProject do
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
-      consolidate_protocols: Mix.env() != :dev
+      consolidate_protocols: Mix.env() != :dev,
+      usage_rules: usage_rules()
     ]
-  end
+   end
 
   # Configuration for the OTP application.
   #
@@ -45,7 +46,7 @@ defmodule Zolt.MixProject do
       {:ex_cldr, "~> 2.0"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:ash_money, "~> 0.2"},
-      {:usage_rules, "~> 1.0", only: [:dev]},
+      {:usage_rules, "~> 1.1", only: [:dev]},
       {:ash_postgres, "~> 2.0"},
       {:ash_phoenix, "~> 2.0"},
       {:ash, "~> 3.0"},
@@ -99,6 +100,48 @@ defmodule Zolt.MixProject do
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+    ]
+  end
+
+  defp usage_rules do
+    [
+      # The file to write usage rules into (required for usage_rules syncing)
+      file: "CLAUDE.md",
+      # include links in your CLAUDE.md for all packages with usage_rules
+      usage_rules: [{~r/.*/, link: :markdown}],
+      # Or list specific packages and sub-rules:
+      # usage_rules: [
+      #   :ash,                         # inlined (default)
+      #   ~r/^ash_/,                    # regex match (inlined)
+      #   "phoenix:ecto",               # specific sub-rule (inlined)
+      #   {:req, link: :at},            # linked with @-style
+      #   {:ecto, link: :markdown},     # linked with markdown-style
+      #   {~r/^phoenix_/, link: :markdown}, # regex match (linked)
+      #   :elixir,                      # built-in Elixir rules
+      #   :otp,                         # built-in OTP rules
+      # ],
+
+      # Agent skills configuration
+      skills: [
+        # where to output skills (default)
+        location: ".claude/skills",
+
+        # Auto-build a "use-<pkg>" skill per dependency
+        deps: [:ash, :req],
+        # Supports regex for matching multiple deps:
+        # deps: [~r/^ash_/],
+
+        # Pull in pre-built skills shipped directly by packages
+        package_skills: [:ash, ~r/^ash_/],
+
+        # Compose custom skills from multiple packages
+        build: [
+          "ash-framework": [
+            description: "Expert on the Ash Framework ecosystem.",
+            usage_rules: [:ash, ~r/^ash_/]
+          ]
+        ]
+      ]
     ]
   end
 end

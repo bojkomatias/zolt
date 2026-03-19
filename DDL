@@ -1,0 +1,555 @@
+-- ============================================================
+--  Finance App — PostgreSQL Schema
+--  Generated for Claude Finance Tool
+-- ============================================================
+
+-- Enable useful extensions
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";   -- gen_random_uuid()
+CREATE EXTENSION IF NOT EXISTS "citext";     -- case-insensitive text (emails, merchant names)
+
+-- ============================================================
+--  ENUMS
+-- ============================================================
+
+CREATE TYPE account_type AS ENUM (
+    'checking', 'savings', 'credit', 'loan',
+    'mortgage', 'investment', 'cash', 'other'
+);
+
+CREATE TYPE account_subtype AS ENUM (
+    'personal', 'business', 'joint',
+    'brokerage', 'retirement', 'hsa',
+    'student_loan', 'auto_loan', 'home_equity',
+    'line_of_credit', 'prepaid', 'other'
+);
+
+CREATE TYPE budget_period_type AS ENUM (
+    'weekly', 'biweekly', 'monthly', 'quarterly', 'annual', 'custom'
+);
+
+CREATE TYPE debt_type AS ENUM (
+    'credit_card', 'personal_loan', 'student_loan',
+    'auto_loan', 'mortgage', 'medical', 'informal', 'other'
+);
+
+CREATE TYPE interest_type AS ENUM ('fixed', 'variable');
+
+CREATE TYPE recurring_frequency AS ENUM (
+    'daily', 'weekly', 'biweekly', 'monthly',
+    'quarterly', 'annual', 'irregular'
+);
+
+CREATE TYPE recurring_item_type AS ENUM ('income', 'expense');
+
+
+-- ============================================================
+--  USERS
+-- ============================================================
+
+CREATE TABLE users (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    email           citext NOT NULL UNIQUE,
+    full_name       text,
+    currency_code   char(3) NOT NULL DEFAULT 'USD',  -- ISO 4217
+    locale          text    NOT NULL DEFAULT 'en-US',
+    timezone        text    NOT NULL DEFAULT 'UTC',
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_users_email ON users (email);
+
+
+-- ============================================================
+--  INSTITUTIONS  (global reference data, not per-user)
+-- ============================================================
+
+CREATE TABLE institutions (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            text NOT NULL,
+    normalized_name citext NOT NULL,
+    logo_url        text,
+    website_url     text,
+    country_code    char(2),         -- ISO 3166-1 alpha-2
+    routing_number  text,
+    created_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_institutions_normalized ON institutions (normalized_name);
+
+
+-- ============================================================
+--  ACCOUNTS
+-- ============================================================
+
+CREATE TABLE accounts (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    institution_id  uuid REFERENCES institutions (id) ON DELETE SET NULL,
+    name            text NOT NULL,
+    type            account_type    NOT NULL,
+    subtype         account_subtype,
+    -- Denormalized balance — updated via trigger or application logic
+    balance         numeric(19, 4)  NOT NULL DEFAULT 0,
+    credit_limit    numeric(19, 4),                    -- for credit accounts
+    currency_code   char(3) NOT NULL DEFAULT 'USD',
+    -- External sync (e.g. Plaid)
+    external_id     text,
+    last_synced_at  timestamptz,
+    is_active       boolean NOT NULL DEFAULT true,
+    include_in_net_worth boolean NOT NULL DEFAULT true,
+    display_order   smallint NOT NULL DEFAULT 0,
+    notes           text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT accounts_balance_credit_check
+        CHECK (credit_limit IS NULL OR credit_limit >= 0)
+);
+
+CREATE INDEX idx_accounts_user_id   ON accounts (user_id);
+CREATE INDEX idx_accounts_type      ON accounts (user_id, type);
+CREATE UNIQUE INDEX idx_accounts_external
+    ON accounts (user_id, external_id) WHERE external_id IS NOT NULL;
+
+
+-- ============================================================
+--  CATEGORIES  (hierarchical, max 2 levels)
+-- ============================================================
+
+CREATE TABLE categories (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     uuid REFERENCES users (id) ON DELETE CASCADE,  -- NULL = system category
+    parent_id   uuid REFERENCES categories (id) ON DELETE SET NULL,
+    name        text NOT NULL,
+    color       char(7),   -- hex color #rrggbb
+    icon        text,      -- icon identifier string
+    is_system   boolean NOT NULL DEFAULT false,
+    is_income   boolean NOT NULL DEFAULT false,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT categories_system_no_user
+        CHECK (NOT (is_system AND user_id IS NOT NULL))
+);
+
+CREATE INDEX idx_categories_user_id   ON categories (user_id);
+CREATE INDEX idx_categories_parent_id ON categories (parent_id);
+
+
+-- ============================================================
+--  MERCHANTS  (global, user-contributed)
+-- ============================================================
+
+CREATE TABLE merchants (
+    id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    name                text   NOT NULL,
+    normalized_name     citext NOT NULL,
+    default_category_id uuid REFERENCES categories (id) ON DELETE SET NULL,
+    logo_url            text,
+    website_url         text,
+    created_at          timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_merchants_normalized ON merchants (normalized_name);
+
+
+-- ============================================================
+--  TAGS  (user-defined, for freeform labeling)
+-- ============================================================
+
+CREATE TABLE tags (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    name        text NOT NULL,
+    color       char(7),
+    created_at  timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT tags_unique_per_user UNIQUE (user_id, name)
+);
+
+CREATE INDEX idx_tags_user_id ON tags (user_id);
+
+
+-- ============================================================
+--  TRANSACTIONS
+-- ============================================================
+
+CREATE TABLE transactions (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    account_id       uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+    category_id      uuid REFERENCES categories (id) ON DELETE SET NULL,
+    merchant_id      uuid REFERENCES merchants (id) ON DELETE SET NULL,
+    -- Positive = money in (income/credit); negative = money out (expense/debit)
+    amount           numeric(19, 4) NOT NULL,
+    currency_code    char(3) NOT NULL DEFAULT 'USD',
+    -- For multi-currency: amount in the user's base currency at time of transaction
+    base_amount      numeric(19, 4),
+    exchange_rate    numeric(14, 6),
+    transaction_date date         NOT NULL,
+    posted_date      date,
+    description      text         NOT NULL,
+    notes            text,
+    -- Transfer tracking: marks both legs; peer points to the other leg
+    is_transfer      boolean      NOT NULL DEFAULT false,
+    transfer_peer_id uuid REFERENCES transactions (id) ON DELETE SET NULL,
+    -- Soft delete / hide
+    is_pending       boolean      NOT NULL DEFAULT false,
+    is_hidden        boolean      NOT NULL DEFAULT false,
+    is_reviewed      boolean      NOT NULL DEFAULT false,
+    -- External sync
+    external_id      text,
+    created_at       timestamptz  NOT NULL DEFAULT now(),
+    updated_at       timestamptz  NOT NULL DEFAULT now(),
+
+    CONSTRAINT transactions_transfer_peer_check
+        CHECK (transfer_peer_id IS NULL OR is_transfer = true)
+);
+
+CREATE INDEX idx_txn_account_id   ON transactions (account_id);
+CREATE INDEX idx_txn_date         ON transactions (account_id, transaction_date DESC);
+CREATE INDEX idx_txn_category_id  ON transactions (category_id);
+CREATE INDEX idx_txn_merchant_id  ON transactions (merchant_id);
+CREATE INDEX idx_txn_transfer     ON transactions (transfer_peer_id) WHERE transfer_peer_id IS NOT NULL;
+CREATE INDEX idx_txn_user_date    -- for cross-account queries, join through accounts
+    ON transactions (transaction_date DESC);
+CREATE UNIQUE INDEX idx_txn_external
+    ON transactions (account_id, external_id) WHERE external_id IS NOT NULL;
+
+
+-- ============================================================
+--  TRANSACTION ↔ TAGS  (many-to-many)
+-- ============================================================
+
+CREATE TABLE transaction_tags (
+    transaction_id  uuid NOT NULL REFERENCES transactions (id) ON DELETE CASCADE,
+    tag_id          uuid NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
+
+    PRIMARY KEY (transaction_id, tag_id)
+);
+
+CREATE INDEX idx_txn_tags_tag_id ON transaction_tags (tag_id);
+
+
+-- ============================================================
+--  BUDGETS
+-- ============================================================
+
+CREATE TABLE budgets (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    category_id     uuid REFERENCES categories (id) ON DELETE SET NULL,
+    name            text,                          -- optional override label
+    period_type     budget_period_type NOT NULL DEFAULT 'monthly',
+    amount          numeric(19, 4) NOT NULL CHECK (amount >= 0),
+    -- For non-recurring (one-off) budgets
+    start_date      date,
+    end_date        date,
+    is_recurring    boolean NOT NULL DEFAULT true,
+    rollover_unused boolean NOT NULL DEFAULT false, -- carry leftover to next period
+    alert_threshold smallint DEFAULT 80 CHECK (alert_threshold BETWEEN 1 AND 100),
+    is_active       boolean NOT NULL DEFAULT true,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT budgets_dates_check
+        CHECK (start_date IS NULL OR end_date IS NULL OR start_date <= end_date)
+);
+
+CREATE INDEX idx_budgets_user_id     ON budgets (user_id);
+CREATE INDEX idx_budgets_category_id ON budgets (category_id);
+
+
+-- ============================================================
+--  BUDGET PERIODS  (materialized spend per period)
+-- ============================================================
+
+CREATE TABLE budget_periods (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    budget_id       uuid NOT NULL REFERENCES budgets (id) ON DELETE CASCADE,
+    period_start    date NOT NULL,
+    period_end      date NOT NULL,
+    allocated       numeric(19, 4) NOT NULL,  -- may differ from budget.amount if rollover
+    spent           numeric(19, 4) NOT NULL DEFAULT 0,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT budget_periods_dates CHECK (period_start <= period_end),
+    CONSTRAINT budget_periods_unique UNIQUE (budget_id, period_start)
+);
+
+CREATE INDEX idx_budget_periods_budget_id ON budget_periods (budget_id);
+CREATE INDEX idx_budget_periods_dates     ON budget_periods (period_start, period_end);
+
+
+-- ============================================================
+--  DEBTS
+-- ============================================================
+
+CREATE TABLE debts (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id          uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    account_id       uuid REFERENCES accounts (id) ON DELETE SET NULL,
+    name             text NOT NULL,
+    type             debt_type NOT NULL,
+    original_amount  numeric(19, 4) NOT NULL CHECK (original_amount >= 0),
+    current_balance  numeric(19, 4) NOT NULL CHECK (current_balance >= 0),
+    interest_rate    numeric(6, 4)  NOT NULL DEFAULT 0 CHECK (interest_rate >= 0), -- APR as decimal e.g. 0.0499
+    interest_type    interest_type  NOT NULL DEFAULT 'fixed',
+    start_date       date,
+    due_date         date,               -- final payoff / maturity date
+    next_payment_date date,
+    minimum_payment  numeric(19, 4) CHECK (minimum_payment >= 0),
+    lender_name      text,
+    notes            text,
+    is_active        boolean NOT NULL DEFAULT true,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_debts_user_id    ON debts (user_id);
+CREATE INDEX idx_debts_account_id ON debts (account_id);
+
+
+-- ============================================================
+--  DEBT PAYMENTS
+-- ============================================================
+
+CREATE TABLE debt_payments (
+    id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    debt_id          uuid NOT NULL REFERENCES debts (id) ON DELETE CASCADE,
+    transaction_id   uuid REFERENCES transactions (id) ON DELETE SET NULL,
+    principal_paid   numeric(19, 4) NOT NULL DEFAULT 0 CHECK (principal_paid >= 0),
+    interest_paid    numeric(19, 4) NOT NULL DEFAULT 0 CHECK (interest_paid >= 0),
+    fees_paid        numeric(19, 4) NOT NULL DEFAULT 0 CHECK (fees_paid >= 0),
+    payment_date     date NOT NULL,
+    balance_after    numeric(19, 4) CHECK (balance_after >= 0),
+    notes            text,
+    created_at       timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_debt_payments_debt_id        ON debt_payments (debt_id);
+CREATE INDEX idx_debt_payments_transaction_id ON debt_payments (transaction_id);
+CREATE INDEX idx_debt_payments_date           ON debt_payments (debt_id, payment_date DESC);
+
+
+-- ============================================================
+--  RECURRING ITEMS  (scheduled income & expenses)
+-- ============================================================
+
+CREATE TABLE recurring_items (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    account_id      uuid REFERENCES accounts (id) ON DELETE SET NULL,
+    category_id     uuid REFERENCES categories (id) ON DELETE SET NULL,
+    merchant_id     uuid REFERENCES merchants (id) ON DELETE SET NULL,
+    name            text NOT NULL,
+    type            recurring_item_type NOT NULL,
+    frequency       recurring_frequency NOT NULL,
+    amount          numeric(19, 4) NOT NULL,
+    currency_code   char(3) NOT NULL DEFAULT 'USD',
+    start_date      date NOT NULL,
+    end_date        date,               -- NULL = indefinite
+    next_due_date   date,
+    last_triggered  date,
+    auto_categorize boolean NOT NULL DEFAULT true,
+    is_active       boolean NOT NULL DEFAULT true,
+    notes           text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_recurring_user_id     ON recurring_items (user_id);
+CREATE INDEX idx_recurring_next_due    ON recurring_items (next_due_date) WHERE is_active = true;
+
+
+-- ============================================================
+--  SAVINGS GOALS
+-- ============================================================
+
+CREATE TABLE savings_goals (
+    id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id         uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    account_id      uuid REFERENCES accounts (id) ON DELETE SET NULL,
+    name            text NOT NULL,
+    description     text,
+    target_amount   numeric(19, 4) NOT NULL CHECK (target_amount > 0),
+    current_amount  numeric(19, 4) NOT NULL DEFAULT 0 CHECK (current_amount >= 0),
+    target_date     date,
+    icon            text,
+    color           char(7),
+    is_completed    boolean NOT NULL DEFAULT false,
+    completed_at    timestamptz,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_savings_goals_user_id ON savings_goals (user_id);
+
+
+-- ============================================================
+--  EXCHANGE RATES  (daily snapshots for multi-currency)
+-- ============================================================
+
+CREATE TABLE exchange_rates (
+    id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    from_currency char(3) NOT NULL,
+    to_currency   char(3) NOT NULL,
+    rate          numeric(14, 6) NOT NULL CHECK (rate > 0),
+    rate_date     date NOT NULL,
+    source        text,    -- e.g. 'ECB', 'openexchangerates'
+    created_at    timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT exchange_rates_unique UNIQUE (from_currency, to_currency, rate_date)
+);
+
+CREATE INDEX idx_exchange_rates_lookup
+    ON exchange_rates (from_currency, to_currency, rate_date DESC);
+
+
+-- ============================================================
+--  AUDIT / UPDATED_AT TRIGGER
+--  Automatically keeps updated_at current on every UPDATE
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$;
+
+-- Apply to all tables with updated_at
+DO $$
+DECLARE
+    t text;
+BEGIN
+    FOREACH t IN ARRAY ARRAY[
+        'users', 'accounts', 'budgets', 'budget_periods',
+        'debts', 'transactions', 'recurring_items', 'savings_goals'
+    ] LOOP
+        EXECUTE format(
+            'CREATE TRIGGER trg_%I_updated_at
+             BEFORE UPDATE ON %I
+             FOR EACH ROW EXECUTE FUNCTION set_updated_at()',
+            t, t
+        );
+    END LOOP;
+END;
+$$;
+
+
+-- ============================================================
+--  ACCOUNT BALANCE TRIGGER
+--  Keeps accounts.balance in sync after transaction insert/update/delete
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION sync_account_balance()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        UPDATE accounts
+        SET balance = balance - OLD.amount
+        WHERE id = OLD.account_id;
+        RETURN OLD;
+    ELSIF TG_OP = 'UPDATE' AND OLD.account_id = NEW.account_id THEN
+        UPDATE accounts
+        SET balance = balance - OLD.amount + NEW.amount
+        WHERE id = NEW.account_id;
+    ELSIF TG_OP = 'UPDATE' AND OLD.account_id <> NEW.account_id THEN
+        UPDATE accounts SET balance = balance - OLD.amount WHERE id = OLD.account_id;
+        UPDATE accounts SET balance = balance + NEW.amount WHERE id = NEW.account_id;
+    ELSE -- INSERT
+        UPDATE accounts
+        SET balance = balance + NEW.amount
+        WHERE id = NEW.account_id;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_transactions_balance
+AFTER INSERT OR UPDATE OF amount, account_id OR DELETE
+ON transactions
+FOR EACH ROW EXECUTE FUNCTION sync_account_balance();
+
+
+-- ============================================================
+--  USEFUL VIEWS
+-- ============================================================
+
+-- Monthly spend per category for a given user
+CREATE VIEW v_monthly_category_spend AS
+SELECT
+    a.user_id,
+    DATE_TRUNC('month', t.transaction_date)::date AS month,
+    c.id        AS category_id,
+    c.name      AS category_name,
+    c.parent_id,
+    SUM(t.amount) FILTER (WHERE t.amount < 0) * -1 AS total_spent,
+    COUNT(*)                                         AS transaction_count
+FROM transactions t
+JOIN accounts a    ON a.id = t.account_id
+LEFT JOIN categories c ON c.id = t.category_id
+WHERE t.is_transfer = false
+  AND t.is_hidden   = false
+GROUP BY a.user_id, month, c.id, c.name, c.parent_id;
+
+
+-- Net worth snapshot per user
+CREATE VIEW v_net_worth AS
+SELECT
+    user_id,
+    SUM(balance) FILTER (WHERE type NOT IN ('credit','loan','mortgage')) AS assets,
+    SUM(balance) FILTER (WHERE type IN ('credit','loan','mortgage'))     AS liabilities,
+    SUM(CASE WHEN type NOT IN ('credit','loan','mortgage')
+             THEN balance ELSE -balance END)                             AS net_worth
+FROM accounts
+WHERE is_active = true
+  AND include_in_net_worth = true
+GROUP BY user_id;
+
+
+-- Budget utilisation for the current period
+CREATE VIEW v_budget_utilisation AS
+SELECT
+    b.user_id,
+    b.id            AS budget_id,
+    b.name          AS budget_name,
+    c.name          AS category_name,
+    bp.period_start,
+    bp.period_end,
+    bp.allocated,
+    bp.spent,
+    bp.allocated - bp.spent          AS remaining,
+    ROUND(bp.spent / NULLIF(bp.allocated, 0) * 100, 1) AS pct_used
+FROM budget_periods bp
+JOIN budgets b    ON b.id = bp.budget_id
+LEFT JOIN categories c ON c.id = b.category_id
+WHERE CURRENT_DATE BETWEEN bp.period_start AND bp.period_end;
+
+
+-- Debt summary with projected payoff
+CREATE VIEW v_debt_summary AS
+SELECT
+    d.user_id,
+    d.id,
+    d.name,
+    d.type,
+    d.current_balance,
+    d.interest_rate,
+    d.minimum_payment,
+    d.due_date,
+    -- Estimated months to payoff at minimum payment (simple formula)
+    CASE
+        WHEN d.minimum_payment > 0 AND d.interest_rate > 0 THEN
+            CEIL(
+                -LN(1 - (d.interest_rate / 12 * d.current_balance / d.minimum_payment))
+                / LN(1 + d.interest_rate / 12)
+            )
+        WHEN d.minimum_payment > 0 THEN
+            CEIL(d.current_balance / d.minimum_payment)
+        ELSE NULL
+    END AS estimated_months_to_payoff
+FROM debts d
+WHERE d.is_active = true;
