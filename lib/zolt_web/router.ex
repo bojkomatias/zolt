@@ -35,39 +35,26 @@ defmodule ZoltWeb.Router do
       #
       # If an authenticated user must *not* be present:
       # on_mount {ZoltWeb.LiveUserAuth, :live_no_user}
+
+      live "/", HomeLive, :index
     end
   end
 
   scope "/", ZoltWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
     live "/users", UsersLive
     live "/components", ComponentsLive
     auth_routes AuthController, Zolt.Accounts.User, path: "/auth"
     sign_out_route AuthController
 
     # Remove these if you'd like to use your own authentication views
-    sign_in_route register_path: "/register",
-                  reset_path: "/reset",
-                  auth_routes_prefix: "/auth",
+    sign_in_route auth_routes_prefix: "/auth",
                   on_mount: [{ZoltWeb.LiveUserAuth, :live_no_user}],
                   overrides: [
                     ZoltWeb.AuthOverrides,
                     Elixir.AshAuthentication.Phoenix.Overrides.Default
                   ]
-
-    # Remove this if you do not want to use the reset password feature
-    reset_route auth_routes_prefix: "/auth",
-                overrides: [
-                  ZoltWeb.AuthOverrides,
-                  Elixir.AshAuthentication.Phoenix.Overrides.Default
-                ]
-
-    # Remove this if you do not use the confirmation strategy
-    confirm_route Zolt.Accounts.User, :confirm_new_user,
-      auth_routes_prefix: "/auth",
-      overrides: [ZoltWeb.AuthOverrides, Elixir.AshAuthentication.Phoenix.Overrides.Default]
 
     # Remove this if you do not use the magic link strategy.
     magic_sign_in_route(Zolt.Accounts.User, :magic_link,
