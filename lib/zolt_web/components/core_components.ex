@@ -117,29 +117,34 @@ defmodule ZoltWeb.CoreComponents do
       "text-base/6 font-semibold",
       "px-3.5 py-2.5 sm:px-3 sm:py-1.5 sm:text-sm/6",
       "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-      "disabled:opacity-50",
+      "disabled:opacity-50"
     ]
 
     cond do
       outline ->
-        base ++ [
-          "border-input text-foreground",
-          "hover:bg-muted",
-        ]
+        base ++
+          [
+            "border-input text-foreground",
+            "hover:bg-muted"
+          ]
+
       plain ->
-        base ++ [
-          "border-transparent text-foreground",
-          "hover:bg-muted",
-        ]
+        base ++
+          [
+            "border-transparent text-foreground",
+            "hover:bg-muted"
+          ]
+
       true ->
-        base ++ [
-          "border-transparent bg-primary text-primary-foreground",
-          "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.5rem-1px)] before:bg-primary before:shadow-sm",
-          "dark:before:hidden dark:bg-primary",
-          "after:absolute after:inset-0 after:-z-10 after:rounded-[calc(0.5rem-1px)]",
-          "hover:after:bg-white/10 active:after:bg-white/10",
-          "dark:border-white/5 dark:after:-inset-px dark:after:rounded-lg",
-        ]
+        base ++
+          [
+            "border-transparent bg-primary text-primary-foreground",
+            "before:absolute before:inset-0 before:-z-10 before:rounded-[calc(0.5rem-1px)] before:bg-primary before:shadow-sm",
+            "dark:before:hidden dark:bg-primary",
+            "after:absolute after:inset-0 after:-z-10 after:rounded-[calc(0.5rem-1px)]",
+            "hover:after:bg-white/10 active:after:bg-white/10",
+            "dark:border-white/5 dark:after:-inset-px dark:after:rounded-lg"
+          ]
     end
   end
 
@@ -232,27 +237,33 @@ defmodule ZoltWeb.CoreComponents do
   # ── Badge ─────────────────────────────────────────────────────────────────
 
   @badge_colors %{
-    "red"     => "bg-red-500/15 text-red-700 dark:bg-red-500/10 dark:text-red-400",
-    "orange"  => "bg-orange-500/15 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400",
-    "amber"   => "bg-amber-400/20 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400",
-    "yellow"  => "bg-yellow-400/20 text-yellow-700 dark:bg-yellow-400/10 dark:text-yellow-300",
-    "lime"    => "bg-lime-400/20 text-lime-700 dark:bg-lime-400/10 dark:text-lime-300",
-    "green"   => "bg-green-500/15 text-green-700 dark:bg-green-500/10 dark:text-green-400",
-    "emerald" => "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
-    "teal"    => "bg-teal-500/15 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300",
-    "cyan"    => "bg-cyan-400/20 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300",
-    "sky"     => "bg-sky-500/15 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
-    "blue"    => "bg-blue-500/15 text-blue-700 dark:text-blue-400",
-    "indigo"  => "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400",
-    "violet"  => "bg-violet-500/15 text-violet-700 dark:text-violet-400",
-    "purple"  => "bg-purple-500/15 text-purple-700 dark:text-purple-400",
-    "fuchsia" => "bg-fuchsia-400/15 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-400",
-    "pink"    => "bg-pink-400/15 text-pink-700 dark:bg-pink-400/10 dark:text-pink-400",
-    "rose"    => "bg-rose-400/15 text-rose-700 dark:bg-rose-400/10 dark:text-rose-400",
-    "zinc"    => "bg-zinc-600/10 text-zinc-700 dark:bg-white/5 dark:text-zinc-400",
+    "red" => "bg-red-500/15 text-red-700 dark:bg-red-500/10 dark:text-red-400",
+    "orange" => "bg-orange-500/15 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400",
+    "amber" => "bg-amber-400/20 text-amber-700 dark:bg-amber-400/10 dark:text-amber-400",
+    "yellow" => "bg-yellow-400/20 text-yellow-700 dark:bg-yellow-400/10 dark:text-yellow-300",
+    "lime" => "bg-lime-400/20 text-lime-700 dark:bg-lime-400/10 dark:text-lime-300",
+    "green" => "bg-green-500/15 text-green-700 dark:bg-green-500/10 dark:text-green-400",
+    "emerald" =>
+      "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+    "teal" => "bg-teal-500/15 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300",
+    "cyan" => "bg-cyan-400/20 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300",
+    "sky" => "bg-sky-500/15 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
+    "blue" => "bg-blue-500/15 text-blue-700 dark:text-blue-400",
+    "indigo" => "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400",
+    "violet" => "bg-violet-500/15 text-violet-700 dark:text-violet-400",
+    "purple" => "bg-purple-500/15 text-purple-700 dark:text-purple-400",
+    "fuchsia" =>
+      "bg-fuchsia-400/15 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-400",
+    "pink" => "bg-pink-400/15 text-pink-700 dark:bg-pink-400/10 dark:text-pink-400",
+    "rose" => "bg-rose-400/15 text-rose-700 dark:bg-rose-400/10 dark:text-rose-400",
+    "zinc" => "bg-zinc-600/10 text-zinc-700 dark:bg-white/5 dark:text-zinc-400"
   }
 
-  attr :color, :string, default: "zinc", values: ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose zinc)
+  attr :color, :string,
+    default: "zinc",
+    values:
+      ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose zinc)
+
   attr :class, :string, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -273,7 +284,11 @@ defmodule ZoltWeb.CoreComponents do
     """
   end
 
-  attr :color, :string, default: "zinc", values: ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose zinc)
+  attr :color, :string,
+    default: "zinc",
+    values:
+      ~w(red orange amber yellow lime green emerald teal cyan sky blue indigo violet purple fuchsia pink rose zinc)
+
   attr :class, :string, default: nil
   attr :rest, :global, include: ~w(href navigate patch method)
   slot :inner_block, required: true

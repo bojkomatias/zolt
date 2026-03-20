@@ -1,4 +1,4 @@
-defmodule Zolt.Repo.Migrations.InitializeAndInstallAshMoneyExtensions1 do
+defmodule Zolt.Repo.Migrations.InitialSchemaExtensions1 do
   @moduledoc """
   Installs any extensions that are mentioned in the repo's `installed_extensions/0` callback
 
@@ -716,6 +716,8 @@ defmodule Zolt.Repo.Migrations.InitializeAndInstallAshMoneyExtensions1 do
         PROCEDURE = money_mult_reverse
     );
     """
+
+    execute("CREATE EXTENSION IF NOT EXISTS \"citext\"")
   end
 
   def down do
@@ -745,5 +747,7 @@ defmodule Zolt.Repo.Migrations.InitializeAndInstallAshMoneyExtensions1 do
     """
 
     execute "DROP TYPE IF EXISTS public.money_with_currency CASCADE;"
+
+    # execute("DROP EXTENSION IF EXISTS \"citext\"")
   end
 end

@@ -1,6 +1,10 @@
 defmodule ZoltWeb.Router do
   use ZoltWeb, :router
 
+  use AshAuthentication.Phoenix.Router
+
+  import AshAuthentication.Plug.Helpers
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -8,10 +12,30 @@ defmodule ZoltWeb.Router do
     plug :put_root_layout, html: {ZoltWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :load_from_session
   end
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug :load_from_bearer
+    plug :set_actor, :user
+  end
+
+  scope "/", ZoltWeb do
+    pipe_through :browser
+
+    ash_authentication_live_session :authenticated_routes do
+      # in each liveview, add one of the following at the top of the module:
+      #
+      # If an authenticated user must be present:
+      # on_mount {ZoltWeb.LiveUserAuth, :live_user_required}
+      #
+      # If an authenticated user *may* be present:
+      # on_mount {ZoltWeb.LiveUserAuth, :live_user_optional}
+      #
+      # If an authenticated user must *not* be present:
+      # on_mount {ZoltWeb.LiveUserAuth, :live_no_user}
+    end
   end
 
   scope "/", ZoltWeb do
@@ -20,6 +44,36 @@ defmodule ZoltWeb.Router do
     get "/", PageController, :home
     live "/users", UsersLive
     live "/components", ComponentsLive
+    auth_routes AuthController, Zolt.Accounts.User, path: "/auth"
+    sign_out_route AuthController
+
+    # Remove these if you'd like to use your own authentication views
+    sign_in_route register_path: "/register",
+                  reset_path: "/reset",
+                  auth_routes_prefix: "/auth",
+                  on_mount: [{ZoltWeb.LiveUserAuth, :live_no_user}],
+                  overrides: [
+                    ZoltWeb.AuthOverrides,
+                    Elixir.AshAuthentication.Phoenix.Overrides.Default
+                  ]
+
+    # Remove this if you do not want to use the reset password feature
+    reset_route auth_routes_prefix: "/auth",
+                overrides: [
+                  ZoltWeb.AuthOverrides,
+                  Elixir.AshAuthentication.Phoenix.Overrides.Default
+                ]
+
+    # Remove this if you do not use the confirmation strategy
+    confirm_route Zolt.Accounts.User, :confirm_new_user,
+      auth_routes_prefix: "/auth",
+      overrides: [ZoltWeb.AuthOverrides, Elixir.AshAuthentication.Phoenix.Overrides.Default]
+
+    # Remove this if you do not use the magic link strategy.
+    magic_sign_in_route(Zolt.Accounts.User, :magic_link,
+      auth_routes_prefix: "/auth",
+      overrides: [ZoltWeb.AuthOverrides, Elixir.AshAuthentication.Phoenix.Overrides.Default]
+    )
   end
 
   # Other scopes may use custom stacks.

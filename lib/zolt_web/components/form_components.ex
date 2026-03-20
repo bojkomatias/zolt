@@ -155,6 +155,7 @@ defmodule ZoltWeb.FormComponents do
 
   attr :errors, :list, default: []
   attr :class, :string, default: nil
+
   attr :rest, :global,
     include: ~w(accept autocomplete capture cols disabled form list max maxlength
                 min minlength pattern placeholder readonly required rows size step)
@@ -227,11 +228,11 @@ defmodule ZoltWeb.FormComponents do
   attr :resizable, :boolean, default: true
   attr :errors, :list, default: []
   attr :class, :string, default: nil
+
   attr :field, Phoenix.HTML.FormField,
     doc: "a form field struct retrieved from the form, for example: @form[:email]"
 
-  attr :rest, :global,
-    include: ~w(autocomplete cols disabled form maxlength minlength
+  attr :rest, :global, include: ~w(autocomplete cols disabled form maxlength minlength
                 placeholder readonly required rows)
 
   def textarea(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
@@ -426,6 +427,7 @@ defmodule ZoltWeb.FormComponents do
   attr :options, :list, doc: "the options to pass to Phoenix.HTML.Form.options_for_select/2"
   attr :errors, :list, default: []
   attr :class, :string, default: nil
+
   attr :field, Phoenix.HTML.FormField,
     doc: "a form field struct retrieved from the form, for example: @form[:role]"
 

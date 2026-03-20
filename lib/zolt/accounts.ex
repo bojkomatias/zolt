@@ -4,5 +4,6 @@ defmodule Zolt.Accounts do
 
   resources do
     resource Zolt.Accounts.User
+    resource Zolt.Accounts.Token
   end
 end

@@ -15,7 +15,8 @@ defmodule Zolt.Application do
       # Start a worker by calling: Zolt.Worker.start_link(arg)
       # {Zolt.Worker, arg},
       # Start to serve requests, typically the last entry
-      ZoltWeb.Endpoint
+      ZoltWeb.Endpoint,
+      {AshAuthentication.Supervisor, [otp_app: :zolt]}
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

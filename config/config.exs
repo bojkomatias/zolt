@@ -28,6 +28,12 @@ config :spark,
     remove_parens?: true,
     "Ash.Resource": [
       section_order: [
+        :account,
+        :balance,
+        :transfer,
+        :authentication,
+        :token,
+        :user_identity,
         :postgres,
         :resource,
         :code_interface,
@@ -51,7 +57,7 @@ config :spark,
 config :zolt,
   ecto_repos: [Zolt.Repo],
   generators: [timestamp_type: :utc_datetime],
-  ash_domains: [Zolt.Finance, Zolt.Accounts]
+  ash_domains: [Zolt.Ledger, Zolt.Accounts]
 
 # Configure the endpoint
 config :zolt, ZoltWeb.Endpoint,

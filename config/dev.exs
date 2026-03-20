@@ -69,7 +69,7 @@ config :zolt, ZoltWeb.Endpoint,
   ]
 
 # Enable dev routes for dashboard and mailbox
-config :zolt, dev_routes: true
+config :zolt, dev_routes: true, token_signing_secret: "MvrIzdaTef0SLh4riKblVvV/c35GfILO"
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"

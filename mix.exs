@@ -42,6 +42,11 @@ defmodule Zolt.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:ash_double_entry, "~> 1.0"},
+      {:picosat_elixir, "~> 0.2"},
+      {:ash_archival, "~> 2.0"},
+      {:ash_authentication_phoenix, "~> 2.0"},
+      {:ash_authentication, "~> 4.0"},
       {:ex_money_sql, "~> 1.0"},
       {:ex_cldr, "~> 2.0"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},

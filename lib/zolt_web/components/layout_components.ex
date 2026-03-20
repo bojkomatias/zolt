@@ -157,7 +157,7 @@ defmodule ZoltWeb.LayoutComponents do
       "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left",
       "text-base/6 font-medium text-foreground sm:py-2 sm:text-sm/5",
       "hover:bg-muted active:bg-muted",
-      "data-[current]:font-semibold",
+      "data-[current]:font-semibold"
     ]
   end
 
@@ -254,7 +254,7 @@ defmodule ZoltWeb.LayoutComponents do
     [
       "relative flex min-w-0 items-center gap-3 rounded-lg p-2 text-left",
       "text-base/6 font-medium text-foreground sm:text-sm/5",
-      "hover:bg-muted active:bg-muted",
+      "hover:bg-muted active:bg-muted"
     ]
   end
 
@@ -287,7 +287,10 @@ defmodule ZoltWeb.LayoutComponents do
         "inline-grid shrink-0 align-middle [--avatar-radius:20%] [--ring-opacity:20%]",
         "*:col-start-1 *:row-start-1",
         "outline -outline-offset-1 outline-black/[--ring-opacity] dark:outline-white/[--ring-opacity]",
-        if(@square, do: "rounded-[--avatar-radius] *:rounded-[--avatar-radius]", else: "rounded-full *:rounded-full"),
+        if(@square,
+          do: "rounded-[--avatar-radius] *:rounded-[--avatar-radius]",
+          else: "rounded-full *:rounded-full"
+        ),
         @class
       ]}
       {@rest}

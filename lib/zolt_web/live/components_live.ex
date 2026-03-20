@@ -24,7 +24,6 @@ defmodule ZoltWeb.ComponentsLive do
     ~H"""
     <Layouts.app flash={@flash}>
       <div class="max-w-2xl mx-auto py-10 space-y-16">
-
         <div>
           <h1 class="text-2xl font-bold text-foreground">Component Showcase</h1>
           <p class="mt-1 text-sm text-muted-foreground">
@@ -365,16 +364,26 @@ defmodule ZoltWeb.ComponentsLive do
 
               <.field>
                 <.field_label for="fs-notes">Notes</.field_label>
-                <.textarea id="fs-notes" name="fs_notes" placeholder="Optional notes…" value="" rows="3" />
+                <.textarea
+                  id="fs-notes"
+                  name="fs_notes"
+                  placeholder="Optional notes…"
+                  value=""
+                  rows="3"
+                />
               </.field>
 
               <.field>
-                <.checkbox id="fs-transfer" name="fs_transfer" label="Mark as transfer" checked={false} />
+                <.checkbox
+                  id="fs-transfer"
+                  name="fs_transfer"
+                  label="Mark as transfer"
+                  checked={false}
+                />
               </.field>
             </.field_group>
           </.fieldset>
         </section>
-
       </div>
     </Layouts.app>
     """

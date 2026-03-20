@@ -2,7 +2,7 @@
   "attributes": [
     {
       "allow_nil?": false,
-      "default": "fragment(\"gen_random_uuid()\")",
+      "default": "nil",
       "generated?": false,
       "precision": null,
       "primary_key?": true,
@@ -10,7 +10,7 @@
       "scale": null,
       "size": null,
       "source": "id",
-      "type": "uuid"
+      "type": "binary"
     },
     {
       "allow_nil?": false,
@@ -33,44 +33,8 @@
       "references": null,
       "scale": null,
       "size": null,
-      "source": "transaction_date",
-      "type": "date"
-    },
-    {
-      "allow_nil?": false,
-      "default": "nil",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
       "source": "description",
       "type": "text"
-    },
-    {
-      "allow_nil?": true,
-      "default": "nil",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "notes",
-      "type": "text"
-    },
-    {
-      "allow_nil?": false,
-      "default": "nil",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": null,
-      "scale": null,
-      "size": null,
-      "source": "is_transfer",
-      "type": "boolean"
     },
     {
       "allow_nil?": false,
@@ -98,6 +62,18 @@
     },
     {
       "allow_nil?": false,
+      "default": "fragment(\"(now() AT TIME ZONE 'utc')\")",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "timestamp",
+      "type": "utc_datetime_usec"
+    },
+    {
+      "allow_nil?": true,
       "default": "nil",
       "generated?": false,
       "precision": null,
@@ -115,16 +91,16 @@
           "global": null,
           "strategy": null
         },
-        "name": "transactions_account_id_fkey",
+        "name": "ledger_transfers_from_account_id_fkey",
         "on_delete": null,
         "on_update": null,
         "primary_key?": true,
         "schema": "public",
-        "table": "accounts"
+        "table": "ledger_accounts"
       },
       "scale": null,
       "size": null,
-      "source": "account_id",
+      "source": "from_account_id",
       "type": "uuid"
     },
     {
@@ -146,47 +122,16 @@
           "global": null,
           "strategy": null
         },
-        "name": "transactions_category_id_fkey",
+        "name": "ledger_transfers_to_account_id_fkey",
         "on_delete": null,
         "on_update": null,
         "primary_key?": true,
         "schema": "public",
-        "table": "categories"
+        "table": "ledger_accounts"
       },
       "scale": null,
       "size": null,
-      "source": "category_id",
-      "type": "uuid"
-    },
-    {
-      "allow_nil?": true,
-      "default": "nil",
-      "generated?": false,
-      "precision": null,
-      "primary_key?": false,
-      "references": {
-        "deferrable": false,
-        "destination_attribute": "id",
-        "destination_attribute_default": null,
-        "destination_attribute_generated": null,
-        "index?": false,
-        "match_type": null,
-        "match_with": null,
-        "multitenancy": {
-          "attribute": null,
-          "global": null,
-          "strategy": null
-        },
-        "name": "transactions_transfer_peer_id_fkey",
-        "on_delete": null,
-        "on_update": null,
-        "primary_key?": true,
-        "schema": "public",
-        "table": "transactions"
-      },
-      "scale": null,
-      "size": null,
-      "source": "transfer_peer_id",
+      "source": "to_account_id",
       "type": "uuid"
     }
   ],
@@ -195,8 +140,8 @@
   "create_table_options": null,
   "custom_indexes": [],
   "custom_statements": [],
-  "has_create_action": false,
-  "hash": "2A00BE456A0FB9154DE91A64EF7EA3CABC107BC17DE5186828B096DF3292FAFB",
+  "has_create_action": true,
+  "hash": "6E51669316B3AC4F2989453D75C9A33D333F78201E2CB9E25F7958B098107C20",
   "identities": [],
   "multitenancy": {
     "attribute": null,
@@ -205,5 +150,5 @@
   },
   "repo": "Elixir.Zolt.Repo",
   "schema": null,
-  "table": "transactions"
+  "table": "ledger_transfers"
 }

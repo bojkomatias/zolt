@@ -36,7 +36,9 @@ defmodule ZoltWeb.UsersLive do
           <span class="text-muted-foreground">{user.timezone}</span>
         </:col>
         <:col :let={user} label="Joined">
-          <span class="text-muted-foreground">{Calendar.strftime(user.inserted_at, "%b %d, %Y")}</span>
+          <span class="text-muted-foreground">
+            {Calendar.strftime(user.inserted_at, "%b %d, %Y")}
+          </span>
         </:col>
       </.table>
     </Layouts.app>

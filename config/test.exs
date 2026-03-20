@@ -1,4 +1,6 @@
 import Config
+config :zolt, token_signing_secret: "rYEwSA5jno3wh5Zcq0fBmKrLm+y8aKZ9"
+config :bcrypt_elixir, log_rounds: 1
 config :ash, policies: [show_policy_breakdowns?: true], disable_async?: true
 
 # Configure your database
