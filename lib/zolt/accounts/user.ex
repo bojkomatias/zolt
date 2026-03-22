@@ -20,6 +20,14 @@ defmodule Zolt.Accounts.User do
       store_all_tokens? true
       require_token_presence_for_authentication? true
     end
+
+    strategies do
+      github do
+        client_id Zolt.Secrets
+        client_secret Zolt.Secrets
+        redirect_uri Zolt.Secrets
+      end
+    end
   end
 
   postgres do
@@ -33,6 +41,29 @@ defmodule Zolt.Accounts.User do
     create :register do
       change fn changeset, _ ->
         Ash.Changeset.update_change(changeset, :email, &String.downcase/1)
+      end
+    end
+
+    create :register_with_github do
+      argument :user_info, :map, allow_nil?: false
+      argument :oauth_tokens, :map, allow_nil?: false
+
+      upsert? true
+      upsert_identity :unique_email
+
+      change AshAuthentication.GenerateTokenChange
+
+      change fn changeset, _ ->
+        user_info = Ash.Changeset.get_argument(changeset, :user_info)
+
+        changeset
+        |> Ash.Changeset.change_attribute(
+          :email,
+          user_info["email"] |> to_string() |> String.downcase()
+        )
+        |> Ash.Changeset.change_new_attribute(:full_name, user_info["name"])
+        |> Ash.Changeset.change_new_attribute(:default_currency, "USD")
+        |> Ash.Changeset.change_new_attribute(:timezone, "UTC")
       end
     end
 
@@ -52,6 +83,14 @@ defmodule Zolt.Accounts.User do
     end
   end
 
+  policies do
+    # Allow AshAuthentication to call its own actions (sign-in, register, token checks, etc.)
+    # without this, the authorizer blocks OAuth2 callbacks and produces a generic failure.
+    bypass AshAuthentication.Checks.AshAuthenticationInteraction do
+      authorize_if always()
+    end
+  end
+
   attributes do
     uuid_primary_key :id
 
@@ -66,11 +105,13 @@ defmodule Zolt.Accounts.User do
 
     attribute :default_currency, :string do
       allow_nil? false
+      default "USD"
       public? true
     end
 
     attribute :timezone, :string do
       allow_nil? false
+      default "UTC"
       public? true
     end
 

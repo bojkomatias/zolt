@@ -46,7 +46,7 @@ defmodule ZoltWeb.CoreComponents do
       class={[
         "fixed top-4 right-4 z-50 w-80 sm:w-96",
         "flex items-start gap-3 rounded-lg border p-4 shadow-md",
-        "bg-card text-card-foreground",
+        "bg-card text-card-foreground backdrop-blur",
         @kind == :info && "border-border",
         @kind == :error && "border-destructive/40 bg-destructive/5"
       ]}

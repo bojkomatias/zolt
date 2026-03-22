@@ -1,0 +1,26 @@
+<Layouts.app_sidebar current_user={@current_user} current_page={@current_page} flash={@flash}>
+  <div class="flex items-basline gap-8">
+    <.user_dropdown id="nav-user" current_user={@current_user}>
+      <:items label="Dashboard" icon="hero-home" navigate={~p"/dashboard"} />
+      <:items label="Settings" icon="hero-cog-6-tooth" navigate={~p"/settings"} />
+    </.user_dropdown>
+  </div>
+  <div class="flex gap-4 h-[calc(100vh-6rem)]">
+    <div class="flex-1 max-w-xs border rounded-md h-full">
+      <.live_component
+        module={ZoltWeb.Account.AccountList}
+        id="account-list"
+        accounts={@accounts}
+      />
+    </div>
+    <div class="flex-1 grid gap-4 grid-cols-2 h-full">
+      <div class="col-span-2 border rounded-md">
+        <%!-- Balances information --%>
+      </div>
+      <div class="border rounded-md">
+        <%!-- RecentTransactions --%>
+      </div>
+      <div class="border rounded-md"></div>
+    </div>
+  </div>
+</Layouts.app_sidebar>

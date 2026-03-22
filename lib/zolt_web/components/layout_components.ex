@@ -5,6 +5,8 @@ defmodule ZoltWeb.LayoutComponents do
   Includes: Sidebar, Navbar, Avatar, and related helpers.
   """
   use Phoenix.Component
+  import ZoltWeb.CoreComponents
+  alias Phoenix.LiveView.JS
 
   # ── Sidebar ───────────────────────────────────────────────────────────────
 
@@ -28,7 +30,7 @@ defmodule ZoltWeb.LayoutComponents do
     ~H"""
     <div
       class={[
-        "flex flex-col border-b border-border p-4",
+        "flex flex-col py-6 px-4",
         "[&>[data-slot=section]+[data-slot=section]]:mt-2.5",
         @class
       ]}
@@ -66,7 +68,7 @@ defmodule ZoltWeb.LayoutComponents do
     ~H"""
     <div
       class={[
-        "flex flex-col border-t border-border p-4",
+        "flex flex-col p-4",
         "[&>[data-slot=section]+[data-slot=section]]:mt-2.5",
         @class
       ]}
@@ -155,7 +157,7 @@ defmodule ZoltWeb.LayoutComponents do
   defp sidebar_item_classes do
     [
       "flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left",
-      "text-base/6 font-medium text-foreground sm:py-2 sm:text-sm/5",
+      "text-base/6 font-medium text-sidebar-foreground sm:py-2 sm:text-sm/5",
       "hover:bg-muted active:bg-muted",
       "data-[current]:font-semibold"
     ]
@@ -351,6 +353,99 @@ defmodule ZoltWeb.LayoutComponents do
     >
       <.avatar src={@src} initials={@initials} alt={@alt} square={@square} />
     </button>
+    """
+  end
+
+  # ── User Dropdown ─────────────────────────────────────────────────────────
+
+  attr :id, :string, default: "user-dropdown"
+  attr :current_user, :map, required: true
+
+  slot :items do
+    attr :label, :string, required: true
+    attr :icon, :string, required: true
+    attr :navigate, :string, required: true
+  end
+
+  def user_dropdown(assigns) do
+    ~H"""
+    <%!-- Backdrop — closes dropdown on outside click --%>
+    <div
+      id={"#{@id}-backdrop"}
+      class="fixed inset-0 z-40 hidden"
+      phx-click={JS.hide(to: "##{@id}-backdrop") |> JS.hide(to: "##{@id}-menu")}
+    />
+
+    <div class="relative z-50 max-w-xs w-full">
+      <%!-- Trigger --%>
+      <button
+        id={"#{@id}-trigger"}
+        phx-click={JS.show(to: "##{@id}-backdrop") |> JS.toggle(to: "##{@id}-menu")}
+        class={[
+          "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left",
+          "hover:bg-muted active:bg-muted transition-colors",
+          "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring bg-popover"
+        ]}
+      >
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-medium leading-tight text-foreground">
+            {@current_user.full_name || @current_user.email}
+          </p>
+          <p
+            :if={@current_user.full_name}
+            class="truncate text-xs leading-tight text-muted-foreground"
+          >
+            {@current_user.email}
+          </p>
+        </div>
+
+        <.icon name="hero-chevron-up-down" class="size-4 shrink-0 text-muted-foreground" />
+      </button>
+
+      <%!-- Dropdown menu --%>
+      <div
+        id={"#{@id}-menu"}
+        class={[
+          "absolute top-[calc(100%+6px)] left-0 z-50 hidden",
+          "w-full min-w-52 rounded-lg border border-border bg-popover",
+          "shadow-xl shadow-black/5 dark:shadow-black/30"
+        ]}
+      >
+        <%!-- Nav items --%>
+        <div :if={@items != []} class="p-1">
+          <.link
+            :for={item <- @items}
+            navigate={item.navigate}
+            phx-click={JS.hide(to: "##{@id}-backdrop") |> JS.hide(to: "##{@id}-menu")}
+            class={[
+              "flex items-center gap-2.5 rounded-md px-3 py-2",
+              "text-sm text-foreground",
+              "hover:bg-muted transition-colors"
+            ]}
+          >
+            <.icon name={item.icon} class="size-4 shrink-0 text-muted-foreground" />
+            {item.label}
+          </.link>
+        </div>
+
+        <div :if={@items != []} class="border-t border-border" />
+
+        <%!-- Sign out — always last, always GET /sign-out --%>
+        <div class="p-1">
+          <.link
+            href="/sign-out"
+            class={[
+              "flex items-center gap-2.5 rounded-md px-3 py-2",
+              "text-sm text-foreground",
+              "hover:bg-muted transition-colors"
+            ]}
+          >
+            <.icon name="hero-arrow-right-on-rectangle" class="size-4 shrink-0 text-muted-foreground" />
+            Sign out
+          </.link>
+        </div>
+      </div>
+    </div>
     """
   end
 end

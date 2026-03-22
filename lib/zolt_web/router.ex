@@ -35,16 +35,17 @@ defmodule ZoltWeb.Router do
       #
       # If an authenticated user must *not* be present:
       # on_mount {ZoltWeb.LiveUserAuth, :live_no_user}
-
-      live "/", HomeLive, :index
+      live "/dashboard", DashboardLive
+      live "/accounts", AccountsLive
+      live "/budgets", BudgetsLive
+      live "/settings", SettingsLive
     end
   end
 
   scope "/", ZoltWeb do
     pipe_through :browser
 
-    live "/users", UsersLive
-    live "/components", ComponentsLive
+    get "/", PageController, :home
     auth_routes AuthController, Zolt.Accounts.User, path: "/auth"
     sign_out_route AuthController
 

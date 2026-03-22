@@ -38,3 +38,6 @@ npm-debug.log
 # formatters, language servers
 .expert/
 .elixir_ls/
+
+# Local dev secrets — never commit
+/config/dev.secret.exs

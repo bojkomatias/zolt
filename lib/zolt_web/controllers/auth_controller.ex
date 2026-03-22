@@ -3,7 +3,7 @@ defmodule ZoltWeb.AuthController do
   use AshAuthentication.Phoenix.Controller
 
   def success(conn, activity, user, _token) do
-    return_to = get_session(conn, :return_to) || ~p"/"
+    return_to = get_session(conn, :return_to) || ~p"/dashboard"
 
     message =
       case activity do
@@ -30,18 +30,26 @@ defmodule ZoltWeb.AuthController do
              errors: [%AshAuthentication.Errors.CannotConfirmUnconfirmedUser{}]
            }
          }} ->
-          """
-          You have already signed in another way, but have not confirmed your account.
-          You can confirm your account using the link we sent to you, or by resetting your password.
-          """
+          "Please confirm your email address before signing in."
+
+        {_, %AshAuthentication.Errors.AuthenticationFailed{caused_by: caused_by}} ->
+          if Application.get_env(:zolt, :dev_routes) do
+            "Authentication failed: #{Exception.message(caused_by)}"
+          else
+            "Authentication failed. Please try again."
+          end
 
         _ ->
-          "Incorrect email or password"
+          if Application.get_env(:zolt, :dev_routes) do
+            "Authentication failed: #{inspect(reason)}"
+          else
+            "Authentication failed. Please try again."
+          end
       end
 
     conn
     |> put_flash(:error, message)
-    |> redirect(to: ~p"/sign-in")
+    |> redirect(to: ~p"/")
   end
 
   def sign_out(conn, _params) do

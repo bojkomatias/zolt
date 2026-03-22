@@ -1,0 +1,133 @@
+<div class="relative min-h-screen overflow-hidden bg-background">
+  <%!-- Dot-grid texture --%>
+  <div class="dot-grid pointer-events-none absolute inset-0 opacity-50" />
+
+  <%!-- Radial glow behind auth card on large screens --%>
+  <div
+    class="pointer-events-none absolute inset-0 hidden lg:block"
+    style="background: radial-gradient(ellipse 55% 70% at 72% 50%, var(--border) 0%, transparent 75%)"
+  />
+
+  <%!-- Top bar --%>
+  <header class="relative z-10 flex items-center justify-between px-6 py-5 sm:px-10">
+    <span class="select-none text font-bold tracking-tighter text-foreground">
+      zolt
+    </span>
+    <ZoltWeb.Layouts.theme_toggle />
+  </header>
+
+  <%!-- Main — hero left, auth card right --%>
+  <main class="relative z-10 flex min-h-[calc(100vh-72px)] flex-col items-center justify-center gap-14 px-6 py-12 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:px-16 xl:px-24">
+    <%!-- Hero copy --%>
+    <div class="w-full max-w-lg lg:max-w-xl xl:max-w-2xl">
+      <p class="mb-5 text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">
+        Personal finance ledger
+      </p>
+
+      <h1 class="mb-6 text-4xl font-bold font-heading leading-[1.1] tracking-tight text-foreground sm:text-5xl xl:text-6xl">
+        Every cent,<br />accounted for.
+      </h1>
+
+      <p class="mb-10 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+        Track income, expenses and transfers across currencies,
+        time zones and accounts — with a clean ledger that never lies.
+      </p>
+
+      <ul class="space-y-3">
+        <li class="flex items-center gap-3 text-sm text-muted-foreground">
+          <span class="size-1.5 shrink-0 rounded-full bg-foreground" />
+          Multi-currency with real-time conversion
+        </li>
+        <li class="flex items-center gap-3 text-sm text-muted-foreground">
+          <span class="size-1.5 shrink-0 rounded-full bg-foreground" />
+          Double-entry accounting, zero blind spots
+        </li>
+        <li class="flex items-center gap-3 text-sm text-muted-foreground">
+          <span class="size-1.5 shrink-0 rounded-full bg-foreground" />
+          Immutable audit trail for every transfer
+        </li>
+      </ul>
+    </div>
+
+    <%!-- Auth card --%>
+    <div class="w-full max-w-sm shrink-0">
+      <div class="rounded-2xl border border-border bg-card p-8 shadow-2xl shadow-black/5 dark:shadow-black/40">
+        <div class="mb-7">
+          <h2 class="text-base font-semibold text-foreground">Get started</h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Sign in or create your account
+          </p>
+        </div>
+
+        <%!-- OAuth2 provider buttons (rendered when strategies are configured) --%>
+        <%= if @oauth2_strategies != [] do %>
+          <div class="space-y-2">
+            <%= for strategy <- @oauth2_strategies do %>
+              <a
+                href={"/auth/user/#{strategy.name}"}
+                class="inline-flex w-full items-center justify-center gap-2.5 rounded-lg border border-input bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {Phoenix.HTML.raw(oauth2_icon(strategy.name))} Sign in with {strategy.name
+                |> to_string()
+                |> String.capitalize()}
+              </a>
+            <% end %>
+          </div>
+
+          <div class="relative my-5">
+            <div class="absolute inset-0 flex items-center">
+              <div class="w-full border-t border-border" />
+            </div>
+            <div class="relative flex justify-center">
+              <span class="bg-card px-3 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+                or
+              </span>
+            </div>
+          </div>
+        <% end %>
+
+        <%!-- Email sign-in (goes to the /sign-in LiveView which handles forms) --%>
+        <a
+          href={~p"/sign-in"}
+          class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-transparent bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 active:opacity-80 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Continue with email
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            class="size-4"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M2 8a.75.75 0 0 1 .75-.75h8.69L8.22 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.22-3.22H2.75A.75.75 0 0 1 2 8Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </a>
+      </div>
+
+      <p class="mt-5 text-center text-xs text-muted-foreground">
+        By continuing you agree to our
+        <a
+          href="#"
+          class="underline decoration-muted-foreground/40 underline-offset-2 transition-colors hover:text-foreground"
+        >
+          Terms
+        </a>
+        and <a
+          href="#"
+          class="underline decoration-muted-foreground/40 underline-offset-2 transition-colors hover:text-foreground"
+        >
+          Privacy Policy
+        </a>.
+      </p>
+    </div>
+  </main>
+</div>
+
+<%!-- Flash notices --%>
+<div id="flash-group" aria-live="polite">
+  <.flash kind={:info} flash={@flash} />
+  <.flash kind={:error} flash={@flash} />
+</div>
