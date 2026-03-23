@@ -150,17 +150,10 @@ defmodule ZoltWeb.Layouts do
       <%!-- Header: user info --%>
       <.sidebar_header>
         <div class="flex items-center gap-3 px-2 py-1">
-          <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-medium text-sidebar-foreground">
-              {if @current_user, do: @current_user.full_name || @current_user.email, else: ""}
-            </p>
-            <p
-              :if={@current_user && @current_user.full_name}
-              class="truncate text-xs text-muted-foreground"
-            >
-              {@current_user.email}
-            </p>
-          </div>
+          <.user_dropdown id="nav-user" current_user={@current_user}>
+            <:items label="Dashboard" icon="hero-home" navigate={~p"/dashboard"} />
+            <:items label="Settings" icon="hero-cog-6-tooth" navigate={~p"/settings"} />
+          </.user_dropdown>
           <button
             :if={@on_close}
             phx-click={@on_close}
@@ -229,18 +222,6 @@ defmodule ZoltWeb.Layouts do
         title={gettext("We can't find the internet")}
         phx-disconnected={show(".phx-client-error #client-error") |> JS.remove_attribute("hidden")}
         phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        {gettext("Attempting to reconnect")}
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
-      </.flash>
-
-      <.flash
-        id="server-error"
-        kind={:error}
-        title={gettext("Something went wrong!")}
-        phx-disconnected={show(".phx-server-error #server-error") |> JS.remove_attribute("hidden")}
-        phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}
         hidden
       >
         {gettext("Attempting to reconnect")}

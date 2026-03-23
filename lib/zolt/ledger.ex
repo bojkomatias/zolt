@@ -9,6 +9,11 @@ defmodule Zolt.Ledger do
     end
 
     resource Zolt.Ledger.Balance
-    resource Zolt.Ledger.Transfer
+
+    resource Zolt.Ledger.Transfer do
+      define :create_transfer, action: :transfer
+      define :list_transfers_for_account, action: :for_account, args: [:account_id]
+      define :list_transfers_for_user, action: :for_user, args: [:user_id]
+    end
   end
 end
